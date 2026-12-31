@@ -94,7 +94,7 @@ pip install fonttools brotli skia-pathops uharfbuzz
 ```
 
 ```bash
-cd sources && python3 build.py && python3 test_fen.py
+cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 ```
 
 | File | Purpose |
@@ -102,6 +102,7 @@ cd sources && python3 build.py && python3 test_fen.py
 | `sources/estilos/*.py` | Drawing of each style |
 | `sources/geometria.py` | Shared drawing tools |
 | `sources/build.py` | Builds the fonts |
+| `sources/demo.py` | Builds `demo.html` (English and Spanish) |
 | `sources/test_fen.py` | Checks the boards |
 
 To add a style, create `sources/estilos/name.py` with a `SET` dictionary and add the name to `STYLES` in `build.py`.
@@ -206,7 +207,7 @@ pip install fonttools brotli skia-pathops uharfbuzz
 ```
 
 ```bash
-cd sources && python3 build.py && python3 test_fen.py
+cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 ```
 
 | Archivo | Función |
@@ -214,6 +215,7 @@ cd sources && python3 build.py && python3 test_fen.py
 | `sources/estilos/*.py` | Dibujo de cada estilo |
 | `sources/geometria.py` | Herramientas de dibujo comunes |
 | `sources/build.py` | Genera las fuentes |
+| `sources/demo.py` | Genera `demo.html` (inglés y español) |
 | `sources/test_fen.py` | Comprueba los tableros |
 
 Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET` y añade el nombre a `STYLES` en `build.py`.
