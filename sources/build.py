@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la colección Trebejos en ../fonts (TTF y WOFF2)."""
+"""Genera la colección Marfil en ../fonts (TTF y WOFF2)."""
 import importlib
 import os
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
@@ -10,7 +10,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.001"
+VERSION = "1.100"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -96,7 +96,7 @@ feature curs {{
 
 def build(style, board, color):
     S = importlib.import_module("estilos." + style.lower()).SET
-    family = "Trebejos " + style + (" Tablero" if board else "") + (" Color" if color else "")
+    family = "Marfil " + style + (" Tablero" if board else "") + (" Color" if color else "")
     ps = family.replace(" ", "")
     G, adv, cmap, layers = {}, {}, {}, {}
     def add(name, path, width=1000, cp=()):
@@ -180,7 +180,7 @@ def build(style, board, color):
     fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     fb.setupNameTable(dict(
         copyright="Copyright 2026 Luis Capitanache (https://github.com/lcapitanache/open-chess-fonts)",
-        designer="Luis Capitanache", description="Tipografía de ajedrez de Luis Capitanache, hecha con Claude (Anthropic).",
+        designer="Luis Capitanache", description="Chess typeface by Luis Capitanache, made with Claude (Anthropic).",
         vendorURL="https://github.com/lcapitanache/open-chess-fonts",
         familyName=family, styleName="Regular", uniqueFontIdentifier=f"{VERSION};{ps}-Regular",
         fullName=family, psName=f"{ps}-Regular", version=f"Version {VERSION}",
