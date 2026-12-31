@@ -61,8 +61,8 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
 ```
 
 - **Paletas:** 0 madera, 1 verde, 2 azul, 3 gris.
-- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra y 5 brillo (Cantera), 6 y 7 extremos del degradado de blancas y negras (Relieve).
-- **Degradados de Relieve:** usan COLRv1. La fuente incluye también una versión COLRv0 de color plano para los programas que no lo admiten.
+- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra y 5 brillo (Cantera), 6 y 7 cada paso de sombra y de brillo del volumen (Relieve).
+- **Formato de color:** todas usan COLRv0, el más compatible. El volumen de Relieve se consigue con capas translúcidas.
 - **Filas sueltas:** escribe solo la fila (`pppp1ppp`). Empieza en casilla clara; con `font-feature-settings: "ss01"`, en oscura.
 
 ## Programas sin funciones OpenType
@@ -81,7 +81,7 @@ En `Trebejos Blitz` y `Trebejos Blitz Color` las piezas Unicode tienen ancho pro
 
 ## Compatibilidad
 
-Comprobado: HarfBuzz (2001 posiciones por cada fuente de tablero) y Chromium. Pendiente de probar: Safari, Firefox y procesadores de texto.
+Comprobado: HarfBuzz (2001 posiciones por cada fuente de tablero) y Chromium. En iOS se ha visto funcionar el tablero en un color. Pendiente de probar: el color de Relieve en iOS, Firefox y procesadores de texto.
 
 ## Compilar
 

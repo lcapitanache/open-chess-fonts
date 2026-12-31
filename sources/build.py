@@ -2,16 +2,15 @@
 """Genera la colección Trebejos en ../fonts (TTF y WOFF2)."""
 import importlib
 import os
-from fontTools.colorLib.builder import buildCOLR, buildCPAL, populateCOLRv0
+from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
-from fontTools.ttLib.tables import otTables as ot
 from geometria import *
 
-VERSION = "1.000"
+VERSION = "1.001"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -21,36 +20,27 @@ DIGITS = "one two three four five six seven eight".split()
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
 STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Blitz"]
 # Paletas: relleno, tinta, casilla clara, casilla oscura, sombra, brillo,
-# y los extremos del degradado de Relieve (blancas y negras)
-_X = ["#00000038", "#FFFFFF3C"]
-PALETTES = [("#FFFDF7", "#1D1B1A", "#F0DCBC", "#B98A5E", *_X, "#C9BFB0", "#625A54"),   # 0 madera
-            ("#FFFFFF", "#16201A", "#EDEFD8", "#7A9A62", *_X, "#BFC8BE", "#56665B"),   # 1 verde
-            ("#FFFFFF", "#141C28", "#E3EAF2", "#7D9BBD", *_X, "#BAC5D2", "#536178"),   # 2 azul
-            ("#FFFFFF", "#1A1A1A", "#EBEBEB", "#A3A3A3", *_X, "#C0C0C0", "#606060")]   # 3 gris
-FILL, INK, LIGHT, DARK, SHADOW, SHINE, FILL2, INK2 = range(8)
-GRADIENT = {"wfill": (FILL, FILL2), "bink": (INK2, INK)}   # solo en COLRv1
-
+# y cada paso de sombra y de brillo del volumen de Relieve
+_X = ["#00000038", "#FFFFFF3C", "#00000005", "#FFFFFF05"]
+PALETTES = [("#FFFDF7", "#1D1B1A", "#F0DCBC", "#B98A5E", *_X),   # 0 madera
+            ("#FFFFFF", "#16201A", "#EDEFD8", "#7A9A62", *_X),   # 1 verde
+            ("#FFFFFF", "#141C28", "#E3EAF2", "#7D9BBD", *_X),   # 2 azul
+            ("#FFFFFF", "#1A1A1A", "#EBEBEB", "#A3A3A3", *_X)]   # 3 gris
+FILL, INK, LIGHT, DARK, SHADOW, SHINE, SOFTSHADOW, SOFTSHINE = range(8)
 def rgba(c): return tuple(int((c + "FF")[i:i+2], 16)/255 for i in (1, 3, 5, 7))
-def paint(layer):
-    """Capa (glifo, color) -> COLRv1. El color puede ser un degradado horizontal."""
-    g, c = layer
-    if c in GRADIENT:
-        a, b = GRADIENT[c]
-        p = {"Format": ot.PaintFormat.PaintLinearGradient, "x0": 230, "y0": 0, "x1": 770, "y1": 0, "x2": 230, "y2": 540,
-             "ColorLine": {"Extend": "pad", "ColorStop": [{"StopOffset": o, "PaletteIndex": i, "Alpha": 1.0} for o, i in ((0, a), (1, b))]}}
-    else:
-        p = {"Format": ot.PaintFormat.PaintSolid, "PaletteIndex": c, "Alpha": 1.0}
-    return {"Format": ot.PaintFormat.PaintGlyph, "Glyph": g, "Paint": p}
-def color_table(f, layers, gradient):
-    plain = {"wfill": FILL, "bink": INK}
-    v0 = {g: [(n, plain.get(c, c)) for n, c in ls] for g, ls in layers.items()}
-    if not gradient: return buildCOLR(v0, version=0)
-    # v1 con degradados y, para quien no lo admita, los mismos glifos en v0 con color plano
-    gm = f.getReverseGlyphMap()
-    full = buildCOLR({g: {"Format": ot.PaintFormat.PaintColrLayers, "Layers": [paint(l) for l in ls]}
-                      for g, ls in layers.items()}, version=1, glyphMap=gm)
-    populateCOLRv0(full.table, v0, gm)
-    return full
+STEPS = 14
+def slices(shape, side):
+    """Volumen de Relieve: recortes de la pieza que se apilan con un color casi transparente.
+
+    Imita un degradado horizontal en COLRv0. No se usa COLRv1 porque iOS dibuja
+    rectángulos en lugar de las piezas.
+    """
+    out = []
+    for k in range(STEPS):
+        x = 250 + 500*k/STEPS
+        band = rect(x, -200, 1100, 1000) if side == "right" else rect(-100, -200, 1000-x, 1000)
+        out.append(inter(shape, band))
+    return out
 
 SQUARE = rect(0, BOTTOM, 1000, TOP)
 def hatch():
@@ -137,10 +127,17 @@ def build(style, board, color):
             add(g+".ink", ink)
             add(g+".l", ink, 1000, [0xE020+i]); add(g+".d", ink, 1000, [0xE030+i])
             grad, sh = style == "Relieve", S[n]["shade"]
-            top = [(fill, "wfill" if grad and g[0] == "w" else FILL)]
+            top = [(fill, FILL)]
+            vol = []
+            if grad:
+                w = g[0] == "w"
+                for k, p in enumerate(slices(sil[n] if w else ink, "right" if w else "left")):
+                    add(f"{g}.v{k}", p); vol.append((f"{g}.v{k}", SOFTSHADOW if w else SOFTSHINE))
+                if w: top += vol
             if sh and g[0] == "w":
                 add(g+".sh", sh); top.append((g+".sh", SHADOW))
-            top.append((g+".ink", "bink" if grad and g[0] == "b" else INK))
+            top.append((g+".ink", INK))
+            if g[0] == "b": top += vol
             if sh and g[0] == "b":
                 add(g+".sh", minus(ink, sh)); top.append((g+".sh", SHINE))
             layers[g] = top
@@ -198,7 +195,7 @@ def build(style, board, color):
     gasp = newTable("gasp"); gasp.version = 1; gasp.gaspRange = {0xFFFF: 0xF}; f["gasp"] = gasp
     if fea: addOpenTypeFeaturesFromString(f, fea)
     if color:
-        f["COLR"] = color_table(f, layers, style == "Relieve")
+        f["COLR"] = buildCOLR(layers, version=0)
         f["CPAL"] = buildCPAL([[rgba(c) for c in p] for p in PALETTES])
     for d in ("ttf", "woff2"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
     p = os.path.join(OUT, "ttf", f"{ps}-Regular.ttf"); f.save(p)
