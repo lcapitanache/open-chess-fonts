@@ -182,7 +182,9 @@ def build(style, board, color):
     asc, desc = (TOP+40, BOTTOM-7040) if board else (TOP, BOTTOM)
     fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     fb.setupNameTable(dict(
-        copyright="Copyright 2026 The Trebejos Project Authors",
+        copyright="Copyright 2026 Luis Capitanache (https://github.com/lcapitanache/open-chess-fonts)",
+        designer="Luis Capitanache", description="Tipografía de ajedrez de Luis Capitanache, hecha con Claude (Anthropic).",
+        vendorURL="https://github.com/lcapitanache/open-chess-fonts",
         familyName=family, styleName="Regular", uniqueFontIdentifier=f"{VERSION};{ps}-Regular",
         fullName=family, psName=f"{ps}-Regular", version=f"Version {VERSION}",
         licenseDescription="This Font Software is licensed under the SIL Open Font License, Version 1.1. "

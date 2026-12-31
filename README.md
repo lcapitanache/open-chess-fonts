@@ -102,6 +102,10 @@ cd sources && python3 build.py && python3 test_fen.py
 
 Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET` y añade el nombre a `STYLES` en `build.py`.
 
+## Autoría
+
+Creada por **Luis Capitanache** con [Claude](https://claude.com/claude-code), de Anthropic: Claude dibujó las piezas y escribió el código a partir de sus indicaciones.
+
 ## Licencia
 
 Todo el proyecto, código incluido, se publica con la [SIL Open Font License 1.1](License.md). Puedes usarlo, estudiarlo, modificarlo, redistribuirlo e incluirlo en tus programas, también comerciales. Dos condiciones: las fuentes no se venden por sí solas, y las copias y versiones modificadas mantienen esta licencia y el aviso de autoría.
