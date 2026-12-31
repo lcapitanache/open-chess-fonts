@@ -109,7 +109,7 @@ To add a style, create `sources/estilos/name.py` with a `SET` dictionary and add
 
 ### Credits
 
-Created by **Luis Capitanache** with [Claude](https://claude.com/claude-code), by Anthropic: Claude drew the pieces and wrote the code following Luis's directions.
+Created by **Luis Capitanache** with [Claude](https://claude.com/claude-code), by Anthropic.
 
 ### License
 
@@ -222,7 +222,7 @@ Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET
 
 ### Autoría
 
-Creada por **Luis Capitanache** con [Claude](https://claude.com/claude-code), de Anthropic: Claude dibujó las piezas y escribió el código a partir de sus indicaciones.
+Creada por **Luis Capitanache** con [Claude](https://claude.com/claude-code), de Anthropic.
 
 ### Licencia
 
