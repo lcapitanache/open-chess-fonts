@@ -40,22 +40,24 @@ def move(p, a=1, b=0, c=0, d=1, x=0, y=0):
 def sym(d):
     """Pieza simétrica a partir de su mitad derecha (eje en x = 500)."""
     p = P(d); return union(p, move(p, a=-1, x=1000))
-def ring(p, w):
-    return inter(p, stroked(p, 2*w, join=pathops.LineJoin.MITER_JOIN))
+def ring(p, w, round=False):
+    j = pathops.LineJoin.ROUND_JOIN if round else pathops.LineJoin.MITER_JOIN
+    return inter(p, stroked(p, 2*w, join=j))
 
-def compose(parts, cuts=(), solid=(), bcuts=(), wcuts=(), shade=None, fused=(), w=36, gap=26):
+def compose(parts, cuts=(), solid=(), bcuts=(), wcuts=(), shade=None, fused=(), w=36, gap=26, round=False):
     """Compone una pieza apilando partes de atrás hacia delante.
 
     blanca: cada parte es un contorno que tapa lo que tiene detrás, más los cortes en tinta.
     negra:  cada parte es maciza y se separa de la anterior con un hueco; los cortes se vacían.
     solid:  partes que van llenas también en las blancas.
+    round:  redondea los rincones interiores del contorno blanco.
     fused:  como solid, pero sin hueco en las negras.
     shade:  zona en sombra (solo en las versiones de color).
     """
     sil = union(*parts, *solid, *fused)
     wh = bl = None
     for i, p in enumerate(list(parts) + list(solid)):
-        r = ring(p, w) if i < len(parts) else p
+        r = ring(p, w, round) if i < len(parts) else p
         wh = r if wh is None else union(minus(wh, p), r)
         bl = p if bl is None else union(minus(bl, union(p, stroked(p, 2*gap))) if gap else bl, p)
     for p in fused: wh, bl = union(wh, p), union(bl, p)
