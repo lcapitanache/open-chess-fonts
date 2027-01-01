@@ -11,7 +11,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.220"
+VERSION = "1.300"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -19,7 +19,8 @@ FIG = [f"w{LETTER[n]}" for n in ORDER] + [f"b{LETTER[n]}" for n in ORDER]
 DIGITS = "one two three four five six seven eight".split()
 
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
-STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta"]
+STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta",
+          "Capitel", "Capitel EN", "Capitel ES"]     # fichas: con piezas y con iniciales
 # Paletas: relleno, tinta (contorno), casilla clara, casilla oscura, sombra de faceta (Cantera),
 # cuerpo de las negras (algo más claro que su contorno), y cada paso de sombra y de brillo del degradado
 _X = ["#00000006", "#FFFFFF0A", "#00000003", "#FFFFFF03"]
@@ -28,6 +29,7 @@ PALETTES = [("#FFFDF7", "#100F0E", "#F0DCBC", "#B98A5E", *_X),   # 0 madera
             ("#FFFFFF", "#0A0F18", "#E3EAF2", "#7D9BBD", *_X),   # 2 azul
             ("#FFFFFF", "#0D0D0D", "#EBEBEB", "#A3A3A3", *_X)]   # 3 gris
 FILL, INK, LIGHT, DARK, SHADOW, BODY, SOFTSHADOW, SOFTSHINE = range(8)
+TOKENSHADOW = "#00000012"    # sombra del canto de las fichas
 def rgba(c): return tuple(int((c + "FF")[i:i+2], 16)/255 for i in (1, 3, 5, 7))
 K = 4                        # unidades de la fuente por unidad de dibujo (em = 4000)
 STEPS = 14
@@ -100,7 +102,9 @@ feature curs {{
 """
 
 def build(style, board, color):
-    S = importlib.import_module("estilos." + style.lower()).SET
+    name, _, variant = style.partition(" ")
+    S = getattr(importlib.import_module("estilos." + name.lower()), "SET" + ("_" + variant if variant else ""))
+    shadow = TOKENSHADOW if name == "Capitel" else None
     family = "Marfil " + style + (" Tablero" if board else "") + (" Color" if color else "")
     ps = family.replace(" ", "")
     G, adv, cmap, layers = {}, {}, {}, {}
@@ -196,7 +200,7 @@ def build(style, board, color):
     if fea: addOpenTypeFeaturesFromString(f, fea)
     if color:
         f["COLR"] = buildCOLR(layers, version=0)
-        f["CPAL"] = buildCPAL([[rgba(c) for c in p] for p in PALETTES])
+        f["CPAL"] = buildCPAL([[rgba(shadow if shadow and i == SHADOW else c) for i, c in enumerate(p)] for p in PALETTES])
     for d in ("ttf", "woff2"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
     p = os.path.join(OUT, "ttf", f"{ps}-Regular.ttf"); f.save(p)
     w = TTFont(p); w.flavor = "woff2"; w.save(os.path.join(OUT, "woff2", f"{ps}-Regular.woff2"))

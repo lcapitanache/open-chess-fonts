@@ -12,7 +12,7 @@ def rnd():
             else: r += (str(e) if e else "") + random.choice("KQRBNPkqrbnp"); e = 0
         rows.append(r + (str(e) if e else ""))
     return "/".join(rows) + random.choice(("", " w - - 0 1", " b KQkq e3 12 34"))
-for fam in [f"Marfil{s}Tablero{c}" for s in ("Escaque", "Gambito", "Relieve", "Cantera", "Voluta") for c in ("", "Color")]:
+for fam in [f"Marfil{s}Tablero{c}" for s in ("Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Capitel", "CapitelEN", "CapitelES") for c in ("", "Color")]:
     font = hb.Font(hb.Face(hb.Blob.from_file_path(f"../fonts/ttf/{fam}-Regular.ttf")))
     for fen in [START] + [rnd() for _ in range(2000)]:
         b = hb.Buffer(); b.add_str(fen); b.guess_segment_properties(); hb.shape(font, b)

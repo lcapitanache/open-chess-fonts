@@ -4,7 +4,7 @@
 
 ## English
 
-Five original, free chess typefaces. Use them for notation (2.♘f3 ♞c6), to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Five original, free chess typefaces and a set of tokens. Use them for notation (2.♘f3 ♞c6), to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 ![Sample of the collection](muestra.png)
 
@@ -19,6 +19,16 @@ Open `demo.html` in a browser to try them with your own positions.
 | **Relieve** | On-screen boards | Turned, rounded pieces |
 | **Cantera** | Titles, posters and logos | Straight lines only; faceted in color |
 | **Voluta** | Title pages, books and boards | Straight fluted shafts and long curves, after the Ionic capital |
+
+**Tokens.** Flat round pieces, like checkers, best on boards and at large sizes:
+
+| Style | Character |
+|---|---|
+| **Capitel** | The Voluta pieces, ringed by linked scrolls |
+| **Capitel EN** | The same tokens with English initials: K Q R B N P |
+| **Capitel ES** | The same tokens with Spanish initials: R D T A C P |
+
+All three are typed the same way: the FEN always uses the English letters, and the font changes only the drawing.
 
 Each style comes in four families:
 
@@ -65,7 +75,7 @@ Each style comes in four families:
 ```
 
 - **Palettes:** 0 wood, 1 green, 2 blue, 3 gray.
-- **Your own colors:** use `override-colors`. Indexes: 0 fill, 1 ink, 2 light square, 3 dark square, 4 facet shadow (Cantera), 5 body of the black pieces, 6 and 7 each shadow and highlight step of the gradient.
+- **Your own colors:** use `override-colors`. Indexes: 0 fill, 1 ink, 2 light square, 3 dark square, 4 facet shadow (Cantera) or rim shadow (Capitel), 5 body of the black pieces, 6 and 7 each shadow and highlight step of the gradient.
 - **Color format:** all color fonts use COLRv0, the most widely supported. The soft gradient is made of translucent layers.
 - **Single ranks:** type just the rank (`pppp1ppp`). It starts on a light square; with `font-feature-settings: "ss01"`, on a dark one.
 
@@ -76,7 +86,7 @@ The automatic board needs the `ccmp`, `calt` and `curs` features. If your progra
 | Code | Contents |
 |---|---|
 | U+2654–265F | ♔♕♖♗♘♙♚♛♜♝♞♟ |
-| U+E000–E005 | Solid silhouette of king, queen, rook, bishop, knight and pawn |
+| U+E000–E005 | Solid silhouette of king, queen, rook, bishop, knight and pawn (a plain disc in Capitel) |
 | U+E010, U+E011 | Empty light square, empty dark square |
 | U+E020–E02B | The 12 pieces on a light square, in Unicode order |
 | U+E030–E03B | The 12 pieces on a dark square, in Unicode order |
@@ -117,7 +127,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Cinco tipografías de ajedrez originales y libres. Sirven para la notación (2.♘f3 ♞c6), para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Cinco tipografías de ajedrez y un juego de fichas, originales y libres. Sirven para la notación (2.♘f3 ♞c6), para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 Abre `demo.html` en el navegador para probarlas con tus posiciones.
 
@@ -130,6 +140,16 @@ Abre `demo.html` en el navegador para probarlas con tus posiciones.
 | **Relieve** | Tableros de pantalla | Piezas torneadas y redondeadas |
 | **Cantera** | Títulos, carteles y logotipos | Solo líneas rectas; en color, con facetas |
 | **Voluta** | Portadas, libros y tableros | Fustes rectos con estrías y curvas largas, a partir del capitel jónico |
+
+**Fichas.** Piezas planas y redondas, como las de damas. Lucen mejor en tableros y a buen tamaño:
+
+| Estilo | Carácter |
+|---|---|
+| **Capitel** | Las piezas de Voluta, con un canto de volutas enlazadas |
+| **Capitel EN** | Las mismas fichas con las iniciales en inglés: K Q R B N P |
+| **Capitel ES** | Las mismas fichas con las iniciales en español: R D T A C P |
+
+Las tres se escriben igual: el FEN usa siempre las letras inglesas y la fuente solo cambia el dibujo.
 
 Cada estilo tiene cuatro familias:
 
@@ -176,7 +196,7 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
 ```
 
 - **Paletas:** 0 madera, 1 verde, 2 azul, 3 gris.
-- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra de faceta (Cantera), 5 cuerpo de las negras, 6 y 7 cada paso de sombra y de brillo del degradado.
+- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra de faceta (Cantera) o del canto (Capitel), 5 cuerpo de las negras, 6 y 7 cada paso de sombra y de brillo del degradado.
 - **Formato de color:** todas usan COLRv0, el más compatible. El degradado suave se consigue con capas translúcidas.
 - **Filas sueltas:** escribe solo la fila (`pppp1ppp`). Empieza en casilla clara; con `font-feature-settings: "ss01"`, en oscura.
 
@@ -187,7 +207,7 @@ El tablero automático necesita las funciones `ccmp`, `calt` y `curs`. Si tu pro
 | Código | Contenido |
 |---|---|
 | U+2654–265F | ♔♕♖♗♘♙♚♛♜♝♞♟ |
-| U+E000–E005 | Silueta maciza de rey, dama, torre, alfil, caballo y peón |
+| U+E000–E005 | Silueta maciza de rey, dama, torre, alfil, caballo y peón (un disco liso en Capitel) |
 | U+E010, U+E011 | Casilla vacía clara, oscura |
 | U+E020–E02B | Las 12 piezas sobre casilla clara, en el orden Unicode |
 | U+E030–E03B | Las 12 piezas sobre casilla oscura, en el orden Unicode |
