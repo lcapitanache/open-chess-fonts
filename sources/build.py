@@ -12,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.510"
+VERSION = "1.600"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -144,6 +144,7 @@ def build(style, board, color):
     for i, n in enumerate(ORDER): add("fill"+LETTER[n], sil[n], 1000, [0xE000+i])
     for i, g in enumerate(FIG):
         n = ORDER[i % 6]; ink = S[n]["white" if g[0] == "w" else "black"]
+        shape = S[n].get("bsil", sil[n]) if g[0] == "b" else sil[n]      # bsil: silueta propia de la negra
         cps = [0x2654+i]
         if board: cps.append(ord(LETTER[n] if g[0] == "w" else LETTER[n].lower()))
         add(g, ink, 1000, cps)
@@ -160,24 +161,24 @@ def build(style, board, color):
             # izquierda, sin tocar el contorno, que queda como la parte más oscura de la pieza.
             # El relleno se mete bajo la tinta y no llega al borde exterior: si coincidieran, asomaría
             # un hilo claro al suavizar los píxeles. En las negras solo sale por los cortes.
-            under = minus(sil[n], stroked(sil[n], 2*TUCK))
-            add(g+".fill", under if g[0] == "w" else union(under, minus(sil[n], ink)))
+            under = minus(shape, stroked(shape, 2*TUCK))
+            add(g+".fill", under if g[0] == "w" else union(under, minus(shape, ink)))
             sh, top = S[n]["shade"], [(g+".fill", FILL)]
             if g[0] == "w":
-                for k, p in enumerate(slices(under, sil[n], "right")):
+                for k, p in enumerate(slices(under, shape, "right")):
                     add(f"{g}.v{k}", p); top.append((f"{g}.v{k}", SOFTSHADOW))
                 if sh: add(g+".sh", inter(sh, under)); top.append((g+".sh", SHADOW))
                 top.append((g+".ink", INK))
             else:
                 body = S[n]["body"]
                 add(g+".body", body); top += [(g+".ink", INK), (g+".body", BODY)]
-                for k, p in enumerate(slices(body, sil[n], "left")):
+                for k, p in enumerate(slices(body, shape, "left")):
                     add(f"{g}.v{k}", p); top.append((f"{g}.v{k}", SOFTSHINE))
             layers[g] = top
             layers[g+".l"] = [("light", LIGHT)] + top
             layers[g+".d"] = [("dark", DARK)] + top
         else:
-            halo = union(sil[n], stroked(sil[n], 72))
+            halo = union(shape, stroked(shape, 72))
             add(g+".l", ink, 1000, [0xE020+i])
             add(g+".d", union(minus(sq_dark, halo), ink), 1000, [0xE030+i])
 
