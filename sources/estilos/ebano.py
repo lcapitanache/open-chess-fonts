@@ -33,11 +33,11 @@ def contorno(p, w):
         q = ring(p, w+d, True)
         if limpio(q, [p], w) and area(minus(inter(p, stroked(p, 2*w-3)), q)) < 60: return q
     raise ValueError("contorno roto")
-def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2), neto=False):
+def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2), neto=False, suelo=200):
     """Apila las partes de atrás hacia delante. Cada una lleva su contorno entero por dentro y borra el de detrás donde se tocan,
     así que en cada unión queda una sola línea, del mismo grosor que el contorno. roce: hasta qué distancia borra, la segunda
     parte y las demás; con discos finos ha de ser menor que su hueco. neto: la línea de la cabeza sigue entera bajo el remate
-    (bola, gota) y las esquinas entre partes no meten bultos en el blanco."""
+    (bola, gota) y las esquinas entre partes no meten bultos en el blanco, por encima de la altura suelo."""
     for e in (0, .3, -.3, .6):      # skia falla con algunas coincidencias exactas: se reintenta con otro hueco
         try: r = compose(parts, cuts, wcuts=wcuts, w=w, gap=20+e, round=True); break
         except Exception as x: error = x
@@ -52,7 +52,7 @@ def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2), neto=False):
         if neto:                # el hombro del collar va macizo: su franja blanca acaba a la altura en que empieza la parte de encima
             for i, p in enumerate(parts[:-1]):
                 y = min(t.bounds[1] for t in parts[i+1:])
-                if y > 200 and 0 < p.bounds[3]-y < 50 and not (remate and i == len(parts)-2): o = union(o, minus(inter(p, rect(0, y+.3, 1000, 1000)), union(*parts[i+1:])))
+                if y > suelo and 0 < p.bounds[3]-y < 50 and not (remate and i == len(parts)-2): o = union(o, minus(inter(p, rect(0, y+.3, 1000, 1000)), union(*parts[i+1:])))
         q, o = o, inter(s, union(borde, o)); v.append(area(o)/area(borde))
         bien = max(area(minus(minus(o, borde), q)), area(minus(borde, o)), area(minus(q, o))) < 100
         if 1 < v[-1] < 2.2 and limpio(o, parts, w) and bien: break

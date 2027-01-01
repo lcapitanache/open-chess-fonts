@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 TTF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "ttf")
-ESTILOS = ["Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel"]     # los de la línea de 29 unidades
+ESTILOS = ["Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel", "Brida"]     # los de la línea de 29 unidades
 W = 29                                       # grosor del contorno y de las uniones
 MACIZAS = {("Adria", "B"), ("Adria", "K")}                   # remate del color contrario, a propósito
 CUPULAS = {"Corcel"}                         # peón sin cabeza esférica
@@ -75,7 +75,9 @@ def revisa(e):
                 v = total(mini(q ^ q[:, ::-1], 5))
                 if v > 20: nota(f"la {t} no es simétrica", v)
         huecos = ~k & ~ext
-        v = maxi(huecos, 13) & ext
+        fino, punta = huecos & ~maxi(mini(huecos, 3), 3), np.zeros_like(k)
+        for _ in range(4): punta = fino & maxi(ext | punta, 3)        # fondo de una ranura aguda: píxeles que tocan el exterior solo en diagonal
+        v = maxi(huecos & ~punta, 13) & ext
         if v.any(): nota("línea de la negra pegada al borde", sitio(v))
         if n == "P" and e not in CUPULAS:
             for q, t in ((sb, "blanca"), (~ext, "negra")):

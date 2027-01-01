@@ -12,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.990"
+VERSION = "2.000"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -20,7 +20,7 @@ FIG = [f"w{LETTER[n]}" for n in ORDER] + [f"b{LETTER[n]}" for n in ORDER]
 DIGITS = "one two three four five six seven eight".split()
 
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
-STYLES = ["Escaque", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel",
+STYLES = ["Escaque", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel", "Brida",
           "Capitel", "Capitel EN", "Capitel ES"]     # ficha con piezas y con iniciales
 TOKENS = ["Moneda", "Talla", "Escudo"] + [f"{n} {l}" for n in ("Casino", "Sello", "Torno", "Roseton") for l in ("EN", "ES")]
 STYLES += TOKENS                                     # estas salen de estilos/fichas.py
@@ -37,19 +37,25 @@ def rgba(c): return tuple(int((c + "FF")[i:i+2], 16)/255 for i in (1, 3, 5, 7))
 K = 4                        # unidades de la fuente por unidad de dibujo (em = 4000)
 STEPS = 14
 TUCK = 14                    # cuánto se mete el relleno bajo el contorno
-def slices(shape, piece, side):
+def slices(shape, piece, side, tinta=None):
     """Volumen: recortes de la pieza que se apilan con un color casi transparente.
 
     Imita en COLRv0 un degradado horizontal que va del centro de la pieza a su borde
     ("right": sombra de las blancas; "left": brillo de las negras). La otra mitad queda
     limpia. No se usa COLRv1 porque iOS dibuja rectángulos en lugar de las piezas.
+    Con `tinta`, si skia no puede cortar la pieza ya calada, corta la silueta y la cala después.
     """
     x0, _, x1, _ = piece.bounds
     mid, half = (x0+x1)/2, (x1-x0)/2
     out = []
     for k in range(STEPS):
         d = half*k/STEPS
-        out.append(inter(shape, rect(mid+d, -200, 1100, 1000) if side == "right" else rect(-100, -200, mid-d, 1000)))
+        corte = rect(mid+d, -200, 1100, 1000) if side == "right" else rect(-100, -200, mid-d, 1000)
+        try: p = inter(shape, corte)
+        except pathops.PathOpsError:
+            if tinta is None: raise
+            p = inter(inter(inner(piece), corte), tinta)
+        out.append(p)
     return out
 
 SQUARE = rect(0, BOTTOM, 1000, TOP)
@@ -172,7 +178,7 @@ def build(style, board, color):
             else:
                 body = S[n]["body"]
                 add(g+".body", body); top += [(g+".ink", INK), (g+".body", BODY)]
-                for k, p in enumerate(slices(body, shape, "left")):
+                for k, p in enumerate(slices(body, shape, "left", S[n]["black"])):
                     add(f"{g}.v{k}", p); top.append((f"{g}.v{k}", SOFTSHINE))
             layers[g] = top
             layers[g+".l"] = [("light", LIGHT)] + top
