@@ -1,5 +1,8 @@
 """Voluta: fustes rectos y curvas de capitel jónico. Portadas, tableros y títulos."""
+import math
+import pathops
 from geometria import *
+from estilos.boj import trazo
 
 W = 33                       # contorno de las blancas
 TOP0 = 100                   # altura de la losa
@@ -43,7 +46,55 @@ def tendril(f):
     """El motivo del rey, ceñido a la corona de la dama: sube desde el centro y se enrosca."""
     s = spiral(500+f*106, 448, 50, 5, k=.72, flip=f)
     return f"M{500+f*22} 390C{500+f*30} 448 {500+f*56} 498 {500+f*106} 498" + s[s.index("C"):]
-def mane(*ds): return union(*(line(d, 22, True) for d in ds))
+
+# --- Caballo -------------------------------------------------------------------------------------------------
+PECHO = "M318 84C255 84 212 138 212 205C212 290 318 350 380 400C424 436 470 464 470 500C430 500 388 488 349 472"
+CARA = ("C342 470 328 465 319 458C312 454 308 446 303 439C298 431 297 422 291 416C284 409 272 403 266 400C262 403 254 410 246 411"
+        "C229 414 207 412 195 411C192 417 188 426 186 430C183 435 176 443 168 446C162 449 151 448 146 447C148 456 153 473 156 486"
+        "C159 499 161 512 164 524C167 533 167 544 173 551C181 560 193 566 203 573C219 584 235 594 251 605C266 616 280 627 294 638"
+        "C310 650 326 663 342 675C359 688 375 702 393 713C407 722 421 731 436 738C450 744 464 748 479 752C492 757 509 762 518 765"
+        "C520 769 524 777 528 782C535 790 543 798 551 805C558 812 569 820 575 824C578 817 585 803 588 791C591 780 592 768 594 757"
+        "C595 746 596 731 596 724")
+LOMO = "L796 290C802 262 794 244 762 230C708 206 668 160 654 84Z"
+GARGANTA = [(349, 472), (388, 488), (430, 500), (470, 500)], [(470, 500), (530, 500), (606, 512), (602, 596)]
+# Mechones: lomo hasta la punta, panza hasta la muesca y línea interior que prolonga la panza.
+MECHONES = [
+    ("L596 724C650 728 690 690 722 670C748 654 775 654 ", [(808, 674), (806, 624), (780, 592), (742, 590)], [(742, 590), (696, 588), (644, 620), (640, 676)]),
+    ("L764 594C776 570 768 542 780 518C792 498 812 496 ", [(845, 510), (841, 462), (812, 440), (776, 440)], [(776, 440), (734, 440), (700, 476), (702, 534)]),
+    ("L798 444C806 420 798 392 808 370C818 350 838 347 ", [(871, 361), (865, 314), (834, 290), (796, 290)], [(796, 290), (754, 290), (718, 328), (720, 386)])]
+OJO = "M360 639C380 643 399 649 416 657C422 632 407 614 389 614C375 614 364 625 360 639Z"
+
+def bez(p, n=14):
+    """Puntos de una curva de Bézier, para darle grosor variable con trazo()."""
+    return [tuple((1-t)**3*a + 3*(1-t)**2*t*b + 3*(1-t)*t*t*c + t**3*d for a, b, c, d in zip(*p)) for t in (i/n for i in range(n+1))]
+def prolonga(panza, linea, w, negra):
+    """Línea interior que sigue al contorno: en las blancas arranca con su grosor y se afina sin escalón."""
+    b = bez(linea)
+    if negra: return trazo(b[3:], [w, w, w, w*.7])
+    a = [(x-dx, y+3.2) for (x, y), dx in zip(bez(panza)[6:-1], (2.5, 2.2, 1.9, 1.5, 1, .6, .3, 0))]
+    b = [(x, y+3.2*max(0, 1-i/6)) for i, (x, y) in enumerate(b)]
+    return trazo(a+b, [w*1.5]*len(a) + [w*(1.5-.5*min(1, i/7)-.3*max(0, (i-9)/5)) for i in range(len(b))])
+def voluta_pecho(w, cx=520, cy=250, r=109, k=.745):
+    """Nace de la losa, sube por la izquierda y se enrosca hacia dentro en una sola curva."""
+    def f(a):
+        t, q = math.radians(a), r*k**((180-a)/90); return cx+q*math.cos(t), cy+q*math.sin(t)
+    (x, y), (u, v) = f(180), f(179); h = math.hypot(u-x, v-y)
+    return trazo(bez([(512, 78), (450, 108), (x-88*(u-x)/h, y-88*(v-y)/h), (x, y)], 12)[:-1] + [f(a) for a in range(180, -430, -12)], [w, w])
+
+def caballo(w=22):
+    punto = lambda p: f"{p[0]} {p[1]}"
+    crin = "".join(a + punto(p[0]) + "C" + " ".join(map(punto, p[1:])) for a, p, _ in MECHONES)
+    sil = P(PECHO + CARA + crin + LOMO)
+    sil = inter(union(sil, stroked(sil, 26, join=pathops.LineJoin.MITER_JOIN, limit=6)), rect(0, IN, 1000, 1000))
+    def lineas(negra):
+        return union(P(OJO), trazo([(219, 536), (209, 524), (200, 510)], [w*1.1, w*.8]),   # ojo y nariz
+                     trazo(bez([(208, 447) if negra else (181, 442), (226, 450), (241, 464), (275, 469)]), [w, w, w*.8]),   # boca
+                     trazo([(633, 481), (572, 389)], [w, w*.9]), trazo([(519, 745) if negra else (518, 765), (510, 728), (509, 703)], [w, w*.7]),   # cuello y oreja
+                     trazo(bez([(706, 280), (650, 254), (602, 190), (603, 100)]), [w*.7, w, w]), voluta_pecho(w),
+                     prolonga(*GARGANTA, w, negra), *(prolonga(p, l, w, negra) for _, p, l in MECHONES))
+    r = C([sil, slab(346)], round=True, wcuts=[lineas(False)])
+    blancos = inter(inter(lineas(True), rect(0, 104, 1000, 900)), inset(sil, 16))    # en la negra no tocan el perfil
+    return dict(r, **{k: minus(r[k], blancos) for k in ("black", "open", "body")})
 
 SET = {
  "pawn": C([trumpet(226, 104, 420), slab(270), circle(500, 602, 146)], solid=[plate(170, 408, 456)],
@@ -54,15 +105,7 @@ SET = {
              solid=[plate(180, 336, 390)],
              cuts=[flutes(270, 102, 370, (-.42, .42), 142, 300), line("M524 470L780 726", 34),
                    line("M500 690C410 640 356 590 356 520C356 492 363 470 376 453", 22, True)]),
- "knight": C([P(f"M290 {IN}L290 {TOP0}C262 196 322 236 390 292C436 330 472 372 468 430C450 404 432 391 410 381C362 360 322 334 300 290"
-                f"C292 264 284 242 266 230C246 216 224 222 214 244C170 218 116 240 102 294C90 348 116 400 150 446C190 502 226 548 240 606"
-                f"C248 646 264 672 288 698C282 742 280 790 288 834C340 812 380 780 402 736L446 844C490 812 514 776 522 728"
-                f"C732 704 852 530 840 320C836 230 814 160 796 {TOP0}L794 {IN}Z"), slab(346)], round=True,
-             cuts=[P("M302 532C318 584 354 620 408 636C402 576 364 534 302 532Z"), P("M210 378C222 350 206 320 164 308C162 340 178 368 210 378Z"),
-                   mane("M524 654C620 604 668 460 628 128", "M600 642C690 578 732 440 700 128", "M672 606C728 544 774 450 764 282")],
-             # quijada: nace del trazo de la garganta y se afina hacia arriba
-             wcuts=[P("M468 430L440 416L423.6 428.9C446 450 482 508 478 556C477 574 503 576 504 559C508 522 498 468 501.2 430Z")],
-             marks=[line("M488 478C496 502 498 528 490 556", 24, True)]),
+ "knight": caballo(),
  "queen": C([sym("M499 300L676 300C716 412 794 546 888 668C800 640 744 600 700 540C696 610 698 670 706 742C640 700 604 650 584 580C560 640 530 690 500 770L499 770Z"),
              trumpet(280, 172, 330), slab()],
             round=True, solid=[plate(212, 290, 340)], fused=[circle(x, y, 40) for x, y in ((112, 676), (294, 750), (500, 786), (706, 750), (888, 676))],
