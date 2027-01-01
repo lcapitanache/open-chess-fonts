@@ -2,15 +2,15 @@
 """Genera ../demo.html, bilingüe y con las fuentes incrustadas. Ejecutar después de build.py."""
 import base64, json, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "")
-P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta"]                 # piezas
+P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano"]               # piezas
 F = ["Capitel", "Moneda", "Talla", "Escudo"]                               # fichas con pieza
 I = ["Capitel", "Casino", "Sello", "Torno", "Roseton"]                     # fichas con inicial, EN y ES
 S = P + F + [n + l for n in I for l in ("EN", "ES")]
 def name(s):
-    s = s.replace("Roseton", "Rosetón"); return s[:-2] + " " + s[-2:] if s[-2:] in ("EN", "ES") else s
+    s = s.replace("Roseton", "Rosetón").replace("Ebano", "Ébano"); return s[:-2] + " " + s[-2:] if s[-2:] in ("EN", "ES") else s
 T = {
  "en": {
-  "intro": "Five free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
+  "intro": "Six free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
   "fen": "Position (FEN)", "style": "Style", "palette": "Palette",
   "p0": "Wood", "p1": "Green", "p2": "Blue", "p3": "Gray",
   "Escaque": "General use and interfaces. Geometric, with a diamond motif.",
@@ -18,6 +18,7 @@ T = {
   "Relieve": "On-screen boards. Turned pieces with volume.",
   "Cantera": "Titles, posters and logos. Straight lines and facets only.",
   "Voluta": "Title pages, books and boards. Fluted shafts and long curves.",
+  "Ebano": "On-screen boards and diagrams. Clean turned pieces; the detail is in the knight.",
   "pieces": "Pieces", "tokens": "Tokens", "initials": "Tokens with initials",
   "tokensp": "Flat pieces, like checkers, with the figures of each style.",
   "initialsp": "Each design comes in two versions: English initials (EN) and Spanish initials (ES).",
@@ -30,7 +31,7 @@ T = {
   "Roseton": "Light letters ringed by petals.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
-  "intro": "Cinco tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
+  "intro": "Seis tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
   "fen": "Posición (FEN)", "style": "Estilo", "palette": "Paleta",
   "p0": "Madera", "p1": "Verde", "p2": "Azul", "p3": "Gris",
   "Escaque": "Uso general e interfaces. Geométrica, con el rombo como motivo.",
@@ -38,6 +39,7 @@ T = {
   "Relieve": "Tableros de pantalla. Piezas torneadas con volumen.",
   "Cantera": "Títulos, carteles y logotipos. Solo líneas rectas y facetas.",
   "Voluta": "Portadas, libros y tableros. Fustes con estrías y curvas largas.",
+  "Ebano": "Tableros de pantalla y diagramas. Piezas torneadas y limpias; el detalle está en el caballo.",
   "pieces": "Piezas", "tokens": "Fichas", "initials": "Fichas con iniciales",
   "tokensp": "Piezas planas, como las de damas, con las figuras de cada estilo.",
   "initialsp": "Cada diseño tiene dos versiones: con iniciales en inglés (EN) y en español (ES).",
@@ -60,7 +62,7 @@ ff+=''.join(f'@font-palette-values --p{i}{{font-family:{fam};base-palette:{i}}}\
 W="♔♕♖♗♘♙";B="♚♛♜♝♞♟"
 def grid(f, k=""): return f'<div class="p{k}" style="font-family:{f}Color">' + "".join(f"<span>{c}</span>" for c in W+B) + "</div>"
 def head(k): return f'<h2 class="g" data-t="{k}">{E[k]}</h2><p data-t="{k}p">{E[k+"p"]}</p>'
-sec = "".join(f'''<section><div><h3>{s}</h3><p data-t="{s}">{E[s]}</p><p class="n" style="font-family:{s},Georgia,serif">2.♘f3 ♞c6 3.♗b5 a6 4.♗xc6 ♛f6 5.O-O ♚d8 6.♖e1</p></div>{grid(s)}</section>''' for s in P)
+sec = "".join(f'''<section><div><h3>{name(s)}</h3><p data-t="{s}">{E[s]}</p><p class="n" style="font-family:{s},Georgia,serif">2.♘f3 ♞c6 3.♗b5 a6 4.♗xc6 ♛f6 5.O-O ♚d8 6.♖e1</p></div>{grid(s)}</section>''' for s in P)
 sec += head("tokens") + "".join(f'''<section><div><h3>{s}</h3><p data-t="{s}">{E[s]}</p></div>{grid(s)}</section>''' for s in F)
 sec += head("initials") + "".join(f'''<section><div><h3>{name(s)}</h3><p data-t="{k}">{E[k]}</p></div><div class="two">{grid(s+"EN", " s")}{grid(s+"ES", " s")}</div></section>'''
                                   for s in I for k in [s+"2" if s == "Capitel" else s])
@@ -77,7 +79,7 @@ form{display:grid;grid-template-columns:1fr auto auto;gap:16px;margin:32px 0 28p
 @media(max-width:800px){section,.two{grid-template-columns:1fr;gap:16px}.s{font-size:13.5vw}form{grid-template-columns:1fr 1fr}form div:first-child{grid-column:1/-1}select{width:100%}}
 </style><main><header><h1>Marfil</h1><div class="l" role="group" aria-label="Language / Idioma"><button type="button" lang="en" aria-label="English">EN</button><button type="button" lang="es" aria-label="Español">ES</button></div></header><p data-t="intro">'''+E['intro']+'''</p>
 <form onsubmit="return false"><div><label for="f" data-t="fen">Position (FEN)</label><input id="f" spellcheck="false" value="r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"></div>
-<div><label for="t" data-t="style">Style</label><select id="t"><optgroup data-l="pieces" label="Pieces">'''+opts(P)+'''<optgroup data-l="tokens" label="Tokens">'''+opts(S[5:])+'''</select></div>
+<div><label for="t" data-t="style">Style</label><select id="t"><optgroup data-l="pieces" label="Pieces">'''+opts(P)+'''<optgroup data-l="tokens" label="Tokens">'''+opts(S[len(P):])+'''</select></div>
 <div><label for="s" data-t="palette">Palette</label><select id="s"><option value="normal" data-t="p0">Wood</option><option value="--p1" data-t="p1">Green</option><option value="--p2" data-t="p2">Blue</option><option value="--p3" data-t="p3">Gray</option></select></div></form>
 <div class="c" style="margin-bottom:56px"><div class="b" id="x"></div><div class="b" id="y"></div></div>'''+sec+'''
 <p data-t="credit" style="max-width:none;border-top:1px solid #d9d4ce;padding-top:28px;margin-top:0">'''+E['credit']+'''</p></main><script>const $=i=>document.getElementById(i),r=()=>{const x=$("x"),y=$("y"),t=$("t").value;x.textContent=y.textContent=$("f").value.trim();x.style.fontFamily=t+"TableroColor";y.style.fontFamily=t+"Tablero";x.style.fontPalette=$("s").value;/* nodos nuevos: fuerza el repintado en iOS */for(const e of [x,y])e.replaceWith(e.cloneNode(true))};$("f").oninput=$("s").onchange=$("t").onchange=r;r();

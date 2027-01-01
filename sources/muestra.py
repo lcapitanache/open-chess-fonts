@@ -14,7 +14,8 @@ FENS = dict(
  Gambito="rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR",
  Relieve="rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
  Cantera="rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR",
- Voluta="r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1")
+ Voluta="r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1",
+ Ebano="r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R")
 ff = "".join(f'@font-face{{font-family:{s}{v};src:url({(R/f"fonts/ttf/Marfil{s}{v}-Regular.ttf").as_uri()})}}'
              for s in S for v in ("", "Color", "Tablero", "TableroColor"))
 ff += "".join(f'@font-palette-values --p{i}{{font-family:VolutaTableroColor;base-palette:{i}}}' for i in (1, 2, 3))
@@ -28,7 +29,7 @@ def title(a, b): return f'<h2>{a} <span class="es" lang="es">{b}</span></h2>'
 
 o = [page("<h1>Marfil</h1>", two("intro"), '<div class="end">', board("Voluta", 174, fen=FENS["Voluta"]), '<p class="lic">Luis Capitanache · Claude · SIL Open Font License 1.1</p></div>')]
 for s in P + F:
-    o.append(page(title(s, "") if s in P else title(s, "Token · Ficha"), two(s), row(s, 29), '<div class="two">', board(s, 84, fen=FENS.get(s, FENS["Escaque"])), board(s, 84, "Tablero", FENS.get(s, FENS["Escaque"])), "</div>",
+    o.append(page(title(name(s), "") if s in P else title(s, "Token · Ficha"), two(s), row(s, 29), '<div class="two">', board(s, 84, fen=FENS.get(s, FENS["Escaque"])), board(s, 84, "Tablero", FENS.get(s, FENS["Escaque"])), "</div>",
                   f'<p class="n" style="font-family:{s},Inter,sans-serif">2.♘f3 ♞c6 3.♗b5 a6 4.♗xc6 ♛f6 5.O-O ♚d8 6.♖e1</p>' if s in P else "", c="s"))
 for i in (0, 2, 4):
     o.append(page(title(E["initials"], N["initials"]) + two("initialsp") if not i else "",

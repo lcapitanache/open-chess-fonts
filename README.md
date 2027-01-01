@@ -4,7 +4,7 @@
 
 ## English
 
-Five original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Six original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
@@ -19,6 +19,7 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | **Relieve** | On-screen boards | Turned, rounded pieces |
 | **Cantera** | Titles, posters and logos | Straight lines only; faceted in color |
 | **Voluta** | Title pages, books and boards | Straight fluted shafts and long curves, after the Ionic capital |
+| **Ebano** | On-screen boards and diagrams | Clean turned pieces, with the detail kept for the knight and its block-cut mane |
 
 **Tokens.** Flat pieces, like checkers, best on boards and at large sizes:
 
@@ -134,7 +135,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Cinco tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Seis tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
 
@@ -149,6 +150,7 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | **Relieve** | Tableros de pantalla | Piezas torneadas y redondeadas |
 | **Cantera** | Títulos, carteles y logotipos | Solo líneas rectas; en color, con facetas |
 | **Voluta** | Portadas, libros y tableros | Fustes rectos con estrías y curvas largas, a partir del capitel jónico |
+| **Ébano** | Tableros de pantalla y diagramas | Piezas torneadas y limpias; el detalle queda para el caballo y su crin en bloques |
 
 **Fichas.** Piezas planas, como las de damas. Lucen mejor en tableros y a buen tamaño:
 
@@ -164,7 +166,7 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | **Torno EN**, **Torno ES** | Iniciales | Letra maciza dentro de un aro grueso |
 | **Roseton EN**, **Roseton ES** | Iniciales | Letra ligera rodeada de pétalos |
 
-EN lleva las iniciales en inglés (K Q R B N P) y ES en español (R D T A C P). Todas se escriben igual: el FEN usa siempre las letras inglesas y la fuente solo cambia el dibujo. «Roseton» va sin tilde en el nombre de la fuente, por compatibilidad.
+EN lleva las iniciales en inglés (K Q R B N P) y ES en español (R D T A C P). Todas se escriben igual: el FEN usa siempre las letras inglesas y la fuente solo cambia el dibujo. «Roseton» y «Ebano» van sin tilde en el nombre de la fuente, por compatibilidad.
 
 Cada estilo tiene cuatro familias:
 
