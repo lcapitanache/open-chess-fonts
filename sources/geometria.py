@@ -1,15 +1,17 @@
-"""Geometría común a todos los estilos. Unidades de fuente (em = 1000), y hacia arriba."""
+"""Geometría común a todos los estilos. Unidades de dibujo (casilla = 1000), y hacia arriba."""
+import math
 import pathops
 from fontTools.pens.transformPen import TransformPen
 from fontTools.svgLib.path import parse_path
 
 BOTTOM, TOP = -90, 910      # casilla de 1000 x 1000
+FINE, TOL = 16, .02         # los trazos se calculan ampliados para que las curvas salgan limpias
 
 def P(d):
-    p = pathops.Path(); parse_path(d, p.getPen()); p.convertConicsToQuads(); return p
+    p = pathops.Path(); parse_path(d, p.getPen()); p.convertConicsToQuads(TOL); return p
 
 def op(a, b, o):
-    r = pathops.op(a, b, o, fix_winding=True); r.convertConicsToQuads(); return r
+    r = pathops.op(a, b, o, fix_winding=True); r.convertConicsToQuads(TOL); return r
 def union(*ps):
     r = ps[0]
     for p in ps[1:]: r = op(r, p, pathops.PathOp.UNION)
@@ -17,9 +19,11 @@ def union(*ps):
 def minus(a, b): return op(a, b, pathops.PathOp.DIFFERENCE)
 def inter(a, b): return op(a, b, pathops.PathOp.INTERSECTION)
 
-def stroked(p, w, cap=pathops.LineCap.BUTT_CAP, join=pathops.LineJoin.ROUND_JOIN):
-    q = pathops.Path(p); q.stroke(w, cap, join, 6); q.convertConicsToQuads()
-    q.simplify(fix_winding=True); return q
+def scaled(p, k):
+    r = pathops.Path(); p.draw(TransformPen(r.getPen(), (k, 0, 0, k, 0, 0))); return r
+def stroked(p, w, cap=pathops.LineCap.BUTT_CAP, join=pathops.LineJoin.ROUND_JOIN, limit=6):
+    q = scaled(p, FINE); q.stroke(w*FINE, cap, join, limit); q.convertConicsToQuads()
+    q = scaled(q, 1/FINE); q.simplify(fix_winding=True); return q
 def line(d, w=34, round=False):
     return stroked(P(d), w, pathops.LineCap.ROUND_CAP if round else pathops.LineCap.BUTT_CAP)
 
@@ -37,15 +41,25 @@ def circle(x, y, r):
 def move(p, a=1, b=0, c=0, d=1, x=0, y=0):
     r = pathops.Path(); p.draw(TransformPen(r.getPen(), (a, b, c, d, x, y)))
     r.simplify(fix_winding=True); return r
-def warp(p, f):
-    """Aplica f(x) a las abscisas de todos los puntos, sin tocar las alturas."""
-    q = pathops.Path(); pen = q.getPen()
-    for verb, pts in p.segments:
-        getattr(pen, verb)(*[(f(x), y) for x, y in pts])
-    q.simplify(fix_winding=True); return q
-def horse(d):
-    """Caballo robusto: conserva la cabeza y ensancha cuello y grupa."""
-    return warp(P(d), lambda x: 450 + 1.217*(x-450) + .000389*(x-450)**2)
+def drop(x, y, r, tx, ty):
+    """Gota: círculo con punta en (tx, ty). Fosa nasal de los caballos."""
+    a, d = math.atan2(ty-y, tx-x), math.hypot(tx-x, ty-y); b = math.acos(r/d)
+    (x1, y1), (x2, y2) = [(x+r*math.cos(a+s*b), y+r*math.sin(a+s*b)) for s in (1, -1)]
+    return union(circle(x, y, r), P(f"M{x1:.1f} {y1:.1f}L{tx} {ty}L{x2:.1f} {y2:.1f}Z"))
+def taper(c, t0, t1, w0, w1):
+    """Tramo t0..t1 de la curva c (cuatro puntos) como trazo que pasa del ancho w0 al w1, con punta redonda."""
+    def blossom(*t):
+        q = c
+        for u in t: q = [(a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u) for a, b in zip(q, q[1:])]
+        return q[0]
+    p = [blossom(t0, t0, t0), blossom(t0, t0, t1), blossom(t0, t1, t1), blossom(t1, t1, t1)]
+    def normal(a, b):
+        d = math.hypot(b[0]-a[0], b[1]-a[1]); return -(b[1]-a[1])/d, (b[0]-a[0])/d
+    ns = [normal(p[0], p[1])]*2 + [normal(p[2], p[3])]*2
+    side = [[(x+s*n[0]*(w0+(w1-w0)*i/3)/2, y+s*n[1]*(w0+(w1-w0)*i/3)/2) for i, ((x, y), n) in enumerate(zip(p, ns))]
+            for s in (1, -1)]
+    f = lambda q: " ".join(f"{x:.2f} {y:.2f}" for x, y in q)
+    return union(P(f"M{f(side[0][:1])}C{f(side[0][1:])}L{f(side[1][3:])}C{f(side[1][2::-1])}Z"), circle(*p[3], w1/2))
 def sym(d, k=1):
     """Pieza simétrica a partir de su mitad derecha (eje en x = 500); k la ensancha."""
     p = P(d)
@@ -65,7 +79,8 @@ RIMW, THIN = 26, 5          # contorno que cierra los blancos en el perfil; semi
 def opened(p, r):
     """Quita de una forma lo que mide menos de 2r de ancho."""
     q = minus(p, stroked(p, 2*r))
-    return inter(p, union(q, stroked(q, 2*r, join=pathops.LineJoin.MITER_JOIN)))
+    # crece .4 de más: si los bordes coincidieran justo, la intersección fallaría
+    return inter(p, union(q, stroked(q, 2*r+.8, join=pathops.LineJoin.MITER_JOIN, limit=16)))
 
 def compose(parts, cuts=(), solid=(), bcuts=(), wcuts=(), marks=(), shade=None, fused=(), w=36, gap=26, round=False):
     """Compone una pieza apilando partes de atrás hacia delante.

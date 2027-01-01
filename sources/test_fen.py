@@ -1,5 +1,6 @@
 """Comprueba con HarfBuzz que un FEN produce el tablero correcto: pieza, color y posición de cada casilla."""
 import random, uharfbuzz as hb
+EM = 4000
 random.seed(1)
 START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 def rnd():
@@ -19,7 +20,7 @@ for fam in [f"Marfil{s}Tablero{c}" for s in ("Escaque", "Gambito", "Relieve", "C
         for i, p in zip(b.glyph_infos, b.glyph_positions):
             g = font.glyph_to_string(i.codepoint)
             if g in ("light", "dark") or g[-2:] in (".l", ".d") and g[0] in "wb":
-                got[(x+p.x_offset)//1000, -p.y_offset//1000] = g
+                got[(x+p.x_offset)//EM, -p.y_offset//EM] = g
             x += p.x_advance
         want = {}
         for y, row in enumerate(fen.split()[0].split("/")):
@@ -31,5 +32,5 @@ for fam in [f"Marfil{s}Tablero{c}" for s in ("Escaque", "Gambito", "Relieve", "C
                         ("w" if ch.isupper() else "b") + ch.upper() + (".d" if d else ".l")
                     c += 1
         assert got == want, fen
-        assert x == 8000, (fen, x)
+        assert x == 8*EM, (fen, x)
     print(fam, "2001 posiciones correctas")

@@ -6,11 +6,12 @@ from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.200"
+VERSION = "1.210"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -28,6 +29,7 @@ PALETTES = [("#FFFDF7", "#100F0E", "#F0DCBC", "#B98A5E", *_X),   # 0 madera
             ("#FFFFFF", "#0D0D0D", "#EBEBEB", "#A3A3A3", *_X)]   # 3 gris
 FILL, INK, LIGHT, DARK, SHADOW, BODY, SOFTSHADOW, SOFTSHINE = range(8)
 def rgba(c): return tuple(int((c + "FF")[i:i+2], 16)/255 for i in (1, 3, 5, 7))
+K = 4                        # unidades de la fuente por unidad de dibujo (em = 4000)
 STEPS = 14
 TUCK = 14                    # cuánto se mete el relleno bajo el contorno
 def slices(shape, piece, side):
@@ -56,7 +58,7 @@ def frame(w=34):
 
 def tt(path):
     pen = TTGlyphPen(None)
-    if path is not None: path.draw(Cu2QuPen(pen, 1.0, reverse_direction=False))
+    if path is not None: path.draw(TransformPen(Cu2QuPen(pen, 1.0, reverse_direction=False), (K, 0, 0, K, 0, 0)))
     return pen.glyph()
 
 BOARD_FEA = """
@@ -91,9 +93,9 @@ feature calt {{ lookup ALTERNATE; lookup NEXT; }} calt;
 
 # 5. Cada barra retrocede ocho casillas y baja una.
 feature curs {{
-  pos cursive @L <anchor 0 0> <anchor 1000 0>;
-  pos cursive @D <anchor 0 0> <anchor 1000 0>;
-  pos cursive [slash.l slash.d slash.n] <anchor 0 0> <anchor -8000 -1000>;
+  pos cursive @L <anchor 0 0> <anchor {SQ} 0>;
+  pos cursive @D <anchor 0 0> <anchor {SQ} 0>;
+  pos cursive [slash.l slash.d slash.n] <anchor 0 0> <anchor -{ROW} -{SQ}>;
 }} curs;
 """
 
@@ -103,7 +105,7 @@ def build(style, board, color):
     ps = family.replace(" ", "")
     G, adv, cmap, layers = {}, {}, {}, {}
     def add(name, path, width=1000, cp=()):
-        G[name] = tt(path); adv[name] = width
+        G[name] = tt(path); adv[name] = width*K
         for c in cp: cmap[c] = name
 
     add(".notdef", minus(rect(100, 0, 900, 760), rect(146, 46, 854, 714)))
@@ -161,20 +163,20 @@ def build(style, board, color):
         tail = {c: f"t{ord(c)}" for c in "wacdefgh-09"}
         for c, g in tail.items(): add(g, None, 0, [ord(c)])
         sq = "[@L @D]"
-        fea = BOARD_FEA.format(
+        fea = BOARD_FEA.format(SQ=1000*K, ROW=8000*K,
             B=" ".join(FIG+["empty"]), L=" ".join([g+".l" for g in FIG]+["light"]),
             D=" ".join([g+".d" for g in FIG]+["dark"]), DIG=" ".join(DIGITS), TAIL=" ".join(tail.values()),
             EXPAND=" ".join(f"sub {d} by {' '.join(['empty']*(i+1))};" for i, d in enumerate(DIGITS)),
             NEXT=" ".join(f"sub [slash.l slash.d slash.n] {' '.join([sq]*k)} [slash.l slash.d]' by slash.n;" for k in range(1, 9)))
 
     order = list(G)
-    fb = FontBuilder(1000, isTTF=True)
+    fb = FontBuilder(1000*K, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap, uvs=[(0x2654+i, 0xFE0E, None) for i in range(12)])
     fb.setupGlyf(G)
     gl = fb.font["glyf"]
     fb.setupHorizontalMetrics({g: (adv[g], getattr(gl[g], "xMin", 0) or 0) for g in order})
-    asc, desc = (TOP+40, BOTTOM-7040) if board else (TOP, BOTTOM)
+    asc, desc = (K*(TOP+40), K*(BOTTOM-7040)) if board else (K*TOP, K*BOTTOM)
     fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     fb.setupNameTable(dict(
         copyright="Copyright 2026 Luis Capitanache (https://github.com/lcapitanache/open-chess-fonts)",
@@ -186,8 +188,8 @@ def build(style, board, color):
                            "This license is available with a FAQ at: https://openfontlicense.org",
         licenseInfoURL="https://openfontlicense.org"))
     fb.setupOS2(version=4, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc,
-                fsType=0, fsSelection=0x40 | 0x80, usWeightClass=400, sxHeight=512, sCapHeight=716, achVendID="NONE")
-    fb.setupPost(underlinePosition=-80, underlineThickness=46)
+                fsType=0, fsSelection=0x40 | 0x80, usWeightClass=400, sxHeight=512*K, sCapHeight=716*K, achVendID="NONE")
+    fb.setupPost(underlinePosition=-80*K, underlineThickness=46*K)
     f = fb.font
     f["head"].fontRevision = float(VERSION)
     gasp = newTable("gasp"); gasp.version = 1; gasp.gaspRange = {0xFFFF: 0xF}; f["gasp"] = gasp
