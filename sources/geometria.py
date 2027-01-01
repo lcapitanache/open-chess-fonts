@@ -10,8 +10,16 @@ FINE, TOL = 16, .02         # los trazos se calculan ampliados para que las curv
 def P(d):
     p = pathops.Path(); parse_path(d, p.getPen()); p.convertConicsToQuads(TOL); return p
 
+def redondeado(p, k):
+    r = pathops.Path(); pen = r.getPen()
+    for o, ps in p.segments: getattr(pen, o)(*(tuple(round(v*k)/k for v in q) for q in ps))
+    return r
 def op(a, b, o):
-    r = pathops.op(a, b, o, fix_winding=True); r.convertConicsToQuads(TOL); return r
+    for k in (0, 8, 4, 2):          # skia falla con algunas curvas casi coincidentes: se repite con los puntos redondeados a 1/k
+        try: r = pathops.op(*((redondeado(a, k), redondeado(b, k)) if k else (a, b)), o, fix_winding=True); break
+        except pathops.PathOpsError as e: error = e
+    else: raise error
+    r.convertConicsToQuads(TOL); return r
 def union(*ps):
     r = ps[0]
     for p in ps[1:]: r = op(r, p, pathops.PathOp.UNION)
