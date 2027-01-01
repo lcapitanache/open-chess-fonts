@@ -18,21 +18,26 @@ No se relaja un umbral para que pase una pieza: se corrige el dibujo. Los puntos
 1. ⚙ Una sola línea en cada unión. Nunca dos contornos pegados (empalme) ni una rendija entre ellos.
 2. El contorno y las uniones de las blancas miden lo mismo, 29 unidades, en todas las piezas y en todos los juegos. Solo van más finos los detalles: crines, pliegues, adornos.
 3. ⚙ No falta ninguna línea: el cuello se separa del collar y de la base, y cada disco, del siguiente. Arce y Olmo son la excepción aprobada: el cuello se funde con el collar.
-4. ⚙ Sin restos de línea fina, hilos, puntos sueltos ni huecos diminutos.
+4. ⚙ Sin restos de línea fina, hilos, puntos sueltos ni huecos diminutos. La franja blanca de cada collar acaba lisa a los lados, sin bultos ni puntas que suban junto a la cabeza.
 5. ⚙ Las líneas blancas de las negras no tocan el borde de la pieza ni se acercan a menos de 6 unidades.
-6. Pocas líneas horizontales: nunca varias tan juntas que se confundan a 40 px.
+6. ⚙ Pocas líneas horizontales: nunca varias tan juntas que se confundan a 40 px. Entre dos líneas de las negras quedan al menos 22 unidades.
 
 **Forma**
 
-7. ⚙ La cabeza del peón es un círculo, en las blancas y en las negras, y la línea que tiene debajo sigue su curva. La perspectiva no la deforma.
-8. Los remates (bola, gota, cruz) se apoyan en la pieza: ni flotan ni quedan unidos por un punto.
+7. ⚙ La cabeza del peón es un círculo, en las blancas y en las negras, y en las negras la línea que tiene debajo sigue su curva. En las blancas, el borde inferior de esa línea va casi recto, para que la franja del collar quede lisa. La perspectiva no la deforma.
+8. Los remates (bola, gota, cruz) se apoyan en la pieza: ni flotan ni quedan unidos por un punto. Debajo de la bola o la gota, la línea de la cabeza sigue entera: no se corta en dos piquitos.
 9. ⚙ Las piezas torneadas son simétricas; la base es igual a izquierda y derecha, con las mismas curvas.
 10. Pies y peanas de contorno continuo, sin picos ni escalones accidentales.
 11. Cabezas grandes, cuello delgado y base corta. Las proporciones son parejas dentro del juego y entre juegos.
 
+**Alfiles de los siete juegos torneados**
+
+- Llevan dos listones al pie en lugar de base, y cada juego tiene los suyos: no se igualan entre sí. Los dos salen del nudo limpios, sin rendijas, y no rozan la falda.
+- En las negras los listones van macizos, y la línea que los separa de la falda queda algo más alta que en las blancas.
+
 **Blancas y negras**
 
-12. ⚙ Ninguna mancha negra en las blancas, ni relleno o hueco que no esté en el dibujo. El remate del alfil de Adria es negro a propósito.
+12. ⚙ Ninguna mancha negra en las blancas, ni relleno o hueco que no esté en el dibujo. Los remates del rey y del alfil de Adria son negros a propósito.
 13. ⚙ La negra es la misma pieza que la blanca: mismas partes y mismas líneas, en el mismo sitio y con la misma forma. Se admite que lleve además la línea del borde de la corona del rey, que no dibuje la unión del remate (cruz o bola) y que su cruz y su cabeza de peón sean algo menores, porque lo macizo se ve más grande.
 14. El caballo conserva sus rasgos en los dos colores: una sola oreja si se ve de perfil, ojo, boca y crin legibles. La fosa nasal no toca el contorno; en la blanca puede ir algo más adentro, porque su línea es más gruesa.
 

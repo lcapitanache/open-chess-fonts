@@ -19,11 +19,13 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | **Voluta** | Title pages, books and boards | Straight fluted shafts and long curves, after the Ionic capital |
 | **Ebano** | On-screen boards and diagrams | Clean turned pieces, with the detail kept for the knight and its block-cut mane |
 | **Boj** | On-screen boards and diagrams | Collared pieces on domed bases, and a knight whose flowing mane ends in a curl. *Boj* is Spanish for boxwood |
-| **Adria** | On-screen boards and diagrams | Dubrovnik-type pieces seen slightly from above. The bishop's ball takes the opposite color. Named after the Adriatic Sea |
+| **Adria** | On-screen boards and diagrams | Dubrovnik-type pieces seen slightly from above. The balls of the king and the bishop take the opposite color. Named after the Adriatic Sea |
 | **Arce** | On-screen boards and diagrams | Plain turned pieces with a hand-carved knight and a rook with a single slot. *Arce* is Spanish for maple |
 | **Olmo** | On-screen boards and diagrams | Classic tournament pieces. The knight has a serrated mane and the bishop an open cut. *Olmo* is Spanish for elm |
 | **Tejo** | On-screen boards and diagrams | French café pieces with sharp-edged collars. The knight is angular, with a stepped mane. *Tejo* is Spanish for yew |
 | **Corcel** | On-screen boards and diagrams | Large heads with turned rims on short bodies, and a knight with a bristling mane. *Corcel* is Spanish for steed |
+
+From Ébano to Corcel, the bishops stand on two ribbons instead of a base, tied differently in each style.
 
 **Tokens.** Flat pieces, like checkers, best on boards and at large sizes:
 
@@ -155,11 +157,13 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | **Voluta** | Portadas, libros y tableros | Fustes rectos con estrías y curvas largas, a partir del capitel jónico |
 | **Ébano** | Tableros de pantalla y diagramas | Piezas torneadas y limpias; el detalle queda para el caballo y su crin en bloques |
 | **Boj** | Tableros de pantalla y diagramas | Piezas con collarín y base abombada, y un caballo de crin suelta que termina en un rizo |
-| **Adria** | Tableros de pantalla y diagramas | Piezas de tipo Dubrovnik vistas un poco desde arriba. La bolita del alfil es del color contrario. Toma su nombre del mar Adriático |
+| **Adria** | Tableros de pantalla y diagramas | Piezas de tipo Dubrovnik vistas un poco desde arriba. Las bolitas del rey y del alfil son del color contrario. Toma su nombre del mar Adriático |
 | **Arce** | Tableros de pantalla y diagramas | Piezas torneadas sobrias, con el caballo tallado a mano y la torre de una sola ranura |
 | **Olmo** | Tableros de pantalla y diagramas | Piezas clásicas de torneo. El caballo lleva la crin dentada y el alfil, un corte abierto |
 | **Tejo** | Tableros de pantalla y diagramas | Piezas de café francés, con collares de canto afilado. El caballo es anguloso, con la crin en escalera |
 | **Corcel** | Tableros de pantalla y diagramas | Cabezas grandes de reborde torneado sobre cuerpos cortos, y un caballo de crin erizada |
+
+De Ébano a Corcel, los alfiles se apoyan en dos listones en lugar de una base, con un arreglo distinto en cada estilo.
 
 **Fichas.** Piezas planas, como las de damas. Lucen mejor en tableros y a buen tamaño:
 

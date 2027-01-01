@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 TTF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "ttf")
 ESTILOS = ["Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel"]     # los de la línea de 29 unidades
 W = 29                                       # grosor del contorno y de las uniones
-MACIZAS = {("Adria", "B")}                   # remate del color contrario, a propósito
+MACIZAS = {("Adria", "B"), ("Adria", "K")}                   # remate del color contrario, a propósito
 CUPULAS = {"Corcel"}                         # peón sin cabeza esférica
 total = lambda m: int(m.sum())
 def maxi(m, n, k=None):
@@ -38,6 +38,7 @@ def tramos(c, y0=35, y1=480):
     """Alturas de las líneas que cruza el eje de la pieza, por debajo de la cabeza."""
     y = 950-np.flatnonzero(np.diff(np.pad(c, 1).astype(int))); m = [(a+b)/2 for a, b in zip(y[::2], y[1::2])]
     return [v for v in m if y0 < v < y1]
+def huecos_eje(k, ext, c=550): return (~k & ~ext)[:, c]
 def redonda(a):
     """Mayor desvío, en unidades, entre la cabeza del peón y su círculo, hasta 35° por debajo del centro."""
     y0 = int(np.argmax(a.any(1))); an = a[y0:y0+340].sum(1)
@@ -61,7 +62,13 @@ def revisa(e):
         h = ~b & sb; v = h & ~fuera(~h, mini(h, 5))
         if total(v) > 3: nota("hueco diminuto cerrado en la blanca", sitio(v))
         if n != "N":
-            v, u = tramos(b[:, 550]), tramos((~k & ~ext)[:, 550])
+            y0 = 160 if n == "B" else 35          # bajo el alfil, los listones; no son líneas del torneado
+            v, u = tramos(b[:, 550], y0), tramos((~k & ~ext)[:, 550], y0)
+            w = 99
+            for c in (500, 520, 580, 600):      # a los dos lados del eje, no solo en él
+                x = 950-np.flatnonzero(np.diff(np.pad(huecos_eje(k, ext, c), 1).astype(int)))
+                w = min([w, *(a-b for a, b in zip(x[1::2], x[2::2]) if b < 425 and a > 35)])
+            if w < 22: nota("dos líneas de la negra demasiado juntas", int(w))
             if any(s < 425 and min([abs(s-t) for t in d] or [99]) > 30 for o, d in ((v, u), (u, v)) for s in o): nota("la blanca y la negra no llevan las mismas líneas", f"blanca {[round(s) for s in v]}, negra {[round(s) for s in u]}")
         if n in "KQRP":
             for q, t in ((b, "blanca"), (k, "negra")):

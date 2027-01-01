@@ -1,4 +1,4 @@
-"""Adria: juego torneado de tipo Dubrovnik. Los discos se ven ligeramente desde arriba y la bolita del alfil es del color contrario."""
+"""Adria: juego torneado de tipo Dubrovnik. Los discos se ven ligeramente desde arriba y la bolita del rey y la del alfil son del color contrario."""
 import math
 from geometria import *
 from estilos.ebano import LW, LB, W, bajo, blanca, pill, rule, soft
@@ -9,11 +9,10 @@ T0 = 188                     # altura de la base abombada
 
 # Perspectiva. Por pieza: semiancho a cada altura y fuerza de la curva. Las cabezas redondas no se curvan.
 PERFIL = {
- "king": (((150, 320), (200, 240), (386, 184), (450, 142)), ((470, 1), (560, 0))),
- "queen": (((150, 320), (200, 236), (374, 180), (440, 138), (560, 138), (640, 190)), ((0, 1),)),
- "bishop": (((150, 300), (200, 200), (344, 154), (400, 112)), ((430, 1), (520, 0))),
+ "king": (((150, 320), (200, 240), (292, 214), (372, 176)), ((392, 1), (480, 0))),
+ "queen": (((150, 320), (200, 236), (292, 210), (372, 172), (480, 190), (590, 300)), ((0, 1),)),
  "knight": (((150, 310), (200, 230)), ((205, 1), (290, 0))),
- "rook": (((150, 314), (200, 220), (480, 160), (560, 190)), ((560, 1), (744, .35))),
+ "rook": (((150, 314), (200, 220), (470, 170), (545, 262)), ((545, 1), (754, .35))),
  "pawn": (((150, 260), (200, 180), (380, 150)), ((0, 1), (900, 1)), (545, 132)),
 }
 
@@ -35,12 +34,12 @@ def pie(hw, f, b, y):
                f"C{F-e*.45:.0f} {T0+14*e/d*1.3:.0f} {500+b} {T0+(y-T0)*.45:.0f} {500+b} {y}L499 {y}Z")
 def final(r, lines):
     b = minus(r["sil"], lines); return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
-def torneada(parts, hw, st, white=(), black=(), rules=(), collar=None, bola=None):
+def torneada(parts, hw, st, white=(), black=(), rules=(), collar=None, bola=None, neto=True):
     """collar: semiancho y centro del disco, y semiancho del aro de encima. bola: remate del color contrario."""
     cuerpo, rules = [pie(hw, st[0]+48, *st)], list(rules)
     if collar:
-        c, y, c2 = collar; cuerpo += [pill(c, y-36, y+36), pill(c2, y+17, y+99)]; rules += [(y-45, st[0]-22), (y+40, c2-34), (y+83, c2-40)]
-    r = blanca([pill(hw, 0, 78), *cuerpo, *parts], [line(f"M0 {T0}L1000 {T0}", W)], cuts=white, roce=(W+2, 18))
+        c, y, c2 = collar; cuerpo += [pill(c, y-36, y+46), pill(c2, y+17, y+99)]; rules += [(y-45, st[0]-22), (y+40, c2-34), (y+83, c2-40)]
+    r = blanca([pill(hw, 0, 78), *cuerpo, *parts], [line(f"M0 {T0}L1000 {T0}", W)], cuts=white, roce=(W+2, 18), neto=neto)
     lines = [*black, *(rule(*z) for z in rules), rule(T0, st[0]+14), rule(75, hw-76)]
     if bola:
         x, y, R = bola; r["white"] = union(r["white"], circle(x, y, R-4)); lines.append(circle(x, y, R-19))
@@ -91,19 +90,26 @@ def knight():
 REY = sym("M499 440L592 440C598 520 634 584 664 632C690 680 672 712 622 720C580 728 540 730 499 730Z")
 # Muescas de la corona: distancia al eje arriba, cuánto se abren abajo, comba hacia fuera y altura de abajo. Siguen la redondez del cuenco.
 def muescas(w, y0, dy=0):
-    return [line(f"M{500+g*x} {y0}Q{500+g*(x+d/2+2*c):.0f} {(y0+y)/2:.0f} {500+g*(x+d)} {y-dy}", w, True) for x, d, c, y in ((117, 3, 6, 590), (38, 1, 4, 584)) for g in (-1, 1)]
+    return [line(f"M{500+g*x} {y0}Q{500+g*(x+d/2+2*c):.0f} {(y0+y)/2:.0f} {500+g*(x+d)} {y-dy}", w, True) for x, d, c, y in ((186, 5, 9, 530), (62, 2, 5, 522)) for g in (-1, 1)]
 DAMA = sym("M499 430L588 430C590 496 612 532 652 548C700 568 702 654 644 658C600 662 550 663 499 663Z")
 HUEVO = sym("M499 400L566 400C574 470 620 522 620 590C620 664 562 706 499 706Z")
-ALM = union(*(rect(x-23, 690, x+23, 900) for x in (426, 574)))
+ALM = union(*(rect(x-29, 684, x+29, 900) for x in (412, 588)))
 
+# Cabezas ampliadas a la medida de Ébano, sobre collares más bajos; los grosores de línea no cambian.
+rey, dama, huevo = agranda(440, 352, 1.52, 1.2)[0], agranda(430, 352, 1.62, 1.19)[0], agranda(400, 314, 1.62, 1.24)[0]
 SET = {
- "king": torneada([soft(REY, 6), circle(500, 760, 59)], 322, (104, 346), collar=(184, 370, 142)),
- "queen": torneada([oval(500, 650, 112, 76), soft(DAMA, 5), circle(500, 750, 54)], 322, (102, 336), collar=(180, 360, 138),
-                   white=muescas(LW, 640), black=[*muescas(LB, 632, 4), rule(640, 132)]),
- "bishop": torneada([soft(HUEVO, 5), circle(500, 730, 48)], 304, (82, 306), collar=(154, 330, 112), bola=(500, 730, 48)),
+ "king": torneada([soft(rey(REY), 6), circle(500, 748, 64)], 322, (116, 268), collar=(208, 284, 184), bola=(500, 748, 64)),
+ "queen": torneada([oval(500, 606, 178, 104), soft(dama(DAMA), 5), circle(500, 750, 62)], 322, (116, 268), collar=(204, 284, 180),
+                   white=muescas(LW, 600), black=[*muescas(LB, 592, 4), rule(604, 206)]),
  "knight": knight(),
- "rook": torneada([pill(168, 500, 566), soft(minus(rect(300, 552, 700, 744), ALM), 10)], 316, (142, 520), rules=[(560, 145), (491, 104)]),
+ "rook": torneada([pill(218, 464, 565), soft(minus(rect(238, 536, 762, 754), ALM), 10)], 316, (152, 500), rules=[(545, 188), (455, 114)]),
  "pawn": torneada([pill(150, 362, 442), circle(500, 545, 132)], 262, (74, 384), black=[bajo(545, 132, 62)], rules=[(353, 46)]),
 }
 SET = perspectiva(SET, PERFIL)
 
+# --- Alfil, con sus listones ---
+from estilos.listones import alfil, espejo, liston
+# Dos arcos sobrios de punta redonda. La bolita sigue siendo del color contrario.
+_l = liston([(478, 120, 1), (590, 50), (730, 46), (860, 96)]); _l = union(_l, circle(860, 96, 42))
+SET["bishop"] = alfil([pill(168, 208, 290), pill(146, 262, 340), soft(huevo(HUEVO), 5), circle(500, 731, 56)], [espejo(_l), _l],
+                      (((112, 160), (190, 108), (258, 170), (320, 138)), ((0, 1), (345, 1), (440, 0))), a=100, y=226, rules=[(199, 72), (282, 112), (341, 92)], bola=(500, 731, 56))

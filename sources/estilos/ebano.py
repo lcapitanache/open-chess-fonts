@@ -33,25 +33,33 @@ def contorno(p, w):
         q = ring(p, w+d, True)
         if limpio(q, [p], w) and area(minus(inter(p, stroked(p, 2*w-3)), q)) < 60: return q
     raise ValueError("contorno roto")
-def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2)):
+def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2), neto=False):
     """Apila las partes de atrás hacia delante. Cada una lleva su contorno entero por dentro y borra el de detrás donde se tocan,
     así que en cada unión queda una sola línea, del mismo grosor que el contorno. roce: hasta qué distancia borra, la segunda
-    parte y las demás; con discos finos ha de ser menor que su hueco."""
+    parte y las demás; con discos finos ha de ser menor que su hueco. neto: la línea de la cabeza sigue entera bajo el remate
+    (bola, gota) y las esquinas entre partes no meten bultos en el blanco."""
     for e in (0, .3, -.3, .6):      # skia falla con algunas coincidencias exactas: se reintenta con otro hueco
         try: r = compose(parts, cuts, wcuts=wcuts, w=w, gap=20+e, round=True); break
         except Exception as x: error = x
     else: raise error
     f = lambda p: contorno(p, w); s = r["sil"]; v = []
+    x0, y0, x1, y1 = parts[-1].bounds; remate = neto and x1-x0 < 180 and y0 > 560
     for m, d in ((0, 0), (0, .2), (.5, .4), (-.5, .1), (1, .3), (-1, .6), (1.7, .5), (2.6, .25)):    # y a veces devuelve un relleno o un hueco: se comprueba y se prueba otra distancia
         o, borde = f(parts[0]), contorno(s, w-d)
-        for i, p in enumerate(parts[1:]): o = union(minus(o, union(p, stroked(p, 2*(roce[i > 0]+m)))), f(p))
+        if neto: borde = inter(borde, union(*map(f, parts)))
+        for i, p in enumerate(parts[1:]):
+            o = union(minus(o, inset(p, w-1) if remate and i == len(parts)-2 else union(p, stroked(p, 2*(roce[i > 0]+m)))), f(p))
+        if neto:                # el hombro del collar va macizo: su franja blanca acaba a la altura en que empieza la parte de encima
+            for i, p in enumerate(parts[:-1]):
+                y = min(t.bounds[1] for t in parts[i+1:])
+                if y > 200 and 0 < p.bounds[3]-y < 50 and not (remate and i == len(parts)-2): o = union(o, minus(inter(p, rect(0, y+.3, 1000, 1000)), union(*parts[i+1:])))
         q, o = o, inter(s, union(borde, o)); v.append(area(o)/area(borde))
         bien = max(area(minus(minus(o, borde), q)), area(minus(borde, o)), area(minus(q, o))) < 100
         if 1 < v[-1] < 2.2 and limpio(o, parts, w) and bien: break
     else: raise ValueError(f"contorno roto: {v}")
     for c in (*cuts, *wcuts): o = union(o, inter(s, c))
     return dict(r, white=o)
-def C(parts, hw, shaft, white=(), black=(), rules=(), collar=None, k=1, bead=(), arcos=(), **kw):
+def C(parts, hw, shaft, white=(), black=(), rules=(), collar=None, k=1, bead=(), arcos=(), neto=True, **kw):
     """La negra es la silueta de la blanca con las mismas líneas vaciadas. k ajusta la altura por encima de la peana
     sin cambiar el grosor de filetes (rules) y collarines (collar: semiancho, centro y filetes de arriba y abajo)."""
     at = lambda y: FOOT + (y-FOOT)*k
@@ -60,7 +68,7 @@ def C(parts, hw, shaft, white=(), black=(), rules=(), collar=None, k=1, bead=(),
     if collar:
         c, y = collar[0], at(collar[1]); parts.insert(1, pill(c, y-40, y+40)); rules += [(y+44, collar[2])]*(collar[2] > 0)+[(y-46, collar[3])]*(collar[3] > 0)
     black += [*(rule(*q) for q in rules), *arcos]
-    r = blanca([*base(hw)[::-1], *parts, *bead], cuts=white, roce=(18, 18), **kw)
+    r = blanca([*base(hw)[::-1], *parts, *bead], cuts=white, roce=(18, 18), neto=neto, **kw)
     lines = union(*black, rule(146, shaft), rule(71, hw-74))
     b = minus(r["sil"], lines)
     return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
@@ -109,7 +117,7 @@ def knight():
         inter(crest(34, reach(640), -12, LB), inter(around, rect(0, 0, 545, 1000))), inter(crest(reach(600), END-34, -37, LB), around),
         union(taper(jaw, .15, .5, LB, LB*.85), taper(jaw, .5, 1, LB*.85, LB*.5), circle(*bez(jaw, .15), LB/2))]
     return C(fit([*mane, head, ear]), 322, 182, fit(lines(LW)), fit(black),
-             wcuts=fit([union(taper(jaw, 0, .5, W, LW*.9), taper(jaw, .5, 1, LW*.9, LW*.5))]))
+             wcuts=fit([union(taper(jaw, 0, .5, W, LW*.9), taper(jaw, .5, 1, LW*.9, LW*.5))]), neto=False)
 
 # --- Las demás piezas ----------------------------------------------------------------------------------------
 NOTCH = union(*(union(rect(x-28, 670, x+28, 900), circle(x, 670, 28)) for x in (408, 592)))
@@ -130,7 +138,6 @@ def king(top):
 SET = {
  "pawn": C([neck(184, 98, 410)], 256, 148, k=.962, bead=[circle(500, 554, 142)], collar=(172, 412, 0, 64), arcos=[bajo(554, 142, 64)]),
  "rook": C([neck(222, 178, 540), sym("M499 500L690 500C704 540 722 560 740 590L499 590Z"), soft(minus(rect(236, 556, 764, 786), NOTCH), 6)], 322, 186, k=.936, rules=[(562, 190), (492, 142)]),
- "bishop": C([neck(206, 128, 270), soft(move(minus(MITRE, SLOT), d=.92, y=23), 7)], 312, 164, k=.9, bead=[circle(500, 709, BEAD)], collar=(186, 273, 104, 98)),
  "knight": knight(),
  "queen": C([neck(214, 184, 256), circle(500, 616, 144), soft(CORONET, 6)], 330, 178, k=.888, bead=[circle(500, 726, BEAD)], collar=(222, 252, 130, 146),
             black=[line("M384 618C392 614 400 606 410 592C430 636 464 652 500 652C536 652 570 636 590 592C600 606 608 614 616 618", LB/.94, True)]),
@@ -144,8 +151,14 @@ SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b[
 SET = perspectiva(SET, {
  "pawn": (((50, 252), (140, 180), (412, 172)), ((0, 1), (900, 1)), (554, 142)),
  "rook": (((50, 320), (146, 220), (500, 190), (580, 250)), ((580, 1), (736, .35))),
- "bishop": (((50, 308), (146, 200), (250, 186)), ((290, 1), (400, 0))),
  "knight": (((50, 320), (146, 215)), ((150, 1), (250, 0))),
  "queen": (((50, 328), (146, 215), (240, 222)), ((280, 1), (400, 0))),
  "king": (((50, 328), (146, 215), (240, 222)), ((280, 1), (400, 0))),
 })
+
+# --- Alfil, con sus listones: una onda limpia de corte oblicuo ---
+from estilos.listones import alfil, espejo, liston
+_l = liston([(478, 120, 1), (566, 55), (690, 45), (790, 71), (884, 37)])
+_k = lambda p: move(p, d=.9, y=FOOT*.1+34)
+SET["bishop"] = alfil([pill(186, 253, 333), _k(soft(move(minus(MITRE, SLOT), d=.92, y=23), 7)), circle(500, 685, BEAD)], [espejo(_l), _l],
+                      (((112, 160), (190, 116), (294, 186)), ((0, 1), (334, 1), (434, 0))), a=112, y=266, rules=[(337, 104), (246, 74)])

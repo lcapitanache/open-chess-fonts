@@ -14,11 +14,11 @@ def basa(hw, a):
     c = 500+hw-22
     return [union(sym(f"M499 50L{c-20} 50C{c+6} 62 {c+6} 98 {c-22} 108C{c-50} 118 {500+a+6} 120 {500+a-8} 140L499 140Z"), canto(a, 122, T0+4)), soft(rect(500-hw, 0, 500+hw, 62), 16)]
 def fuste(a, b, y): return sym(f"M499 {T0+4-W}L{500+a} {T0+4-W}L{500+a} {T0}C{500+b+(a-b)*.4:.0f} {T0+(y-T0)*.25:.0f} {500+b} {T0+(y-T0)*.55:.0f} {500+b} {y}L499 {y}Z")
-def pieza(partes, hw, a, st, collar, white=(), black=(), rules=(), top=()):
+def pieza(partes, hw, a, st, collar, white=(), black=(), rules=(), top=(), neto=True, holgado=False):
     """st: semianchos del fuste y su altura; collar: semiancho y alturas. Basa, fuste y collar se separan con una línea."""
     b, peana = basa(hw, a)
-    r = blanca([peana, inter(b, rect(0, 56, 1000, 900)), fuste(*st), canto(*collar), *partes, *top], white, roce=(W+2, 24))
-    return final(r, union(*black, *(rule(*z) for z in rules), rule(collar[2]-2, collar[0]*.44), rule(collar[1]+4, st[1]-16), rule(T0+4, st[0]-35), rule(59, hw-64)))
+    r = blanca([peana, inter(b, rect(0, 56, 1000, 900)), fuste(*st), canto(*collar), *partes, *top], white, roce=(W+2, 24 if holgado else 20.4), neto=neto)
+    return final(r, union(*black, *(rule(*z) for z in rules), rule(collar[2]-14, collar[0]*.44), rule(collar[1]+4, st[1]-16), rule(T0+4, st[0]-35), rule(59, hw-64)))
 
 # --- Caballo: calcado de la foto, en sus coordenadas (y hacia abajo) ---
 SX, SY = 1.95, 1.72
@@ -61,38 +61,44 @@ def knight():
     return final(r, union(inter(union(*lines(LB)), inset(r["sil"], 13)), rule(T0+2, 145), rule(59, 250)))
 
 # --- Las demás ---
-CAPULLO = agranda(600, 600, 1, .912)[0](union(soft(sym("M499 282L596 282C676 292 716 350 720 430L716 474C706 552 644 594 572 598L499 598Z"), 4), canto(272, 398, 474)))      # del rey
-def cruz(*c): return move(cross(*c), d=.92, y=4)
-COPA = agranda(582, 582, 1, .907)[0](soft(sym("M499 282L596 282C676 292 704 350 700 424C698 470 740 512 812 540C780 572 744 574 712 548C694 582 652 588 628 552C606 584 570 580 552 548C538 568 520 574 499 574Z"), 4))
-CUPULA = oval(500, 556, 156, 108)
+_g, _gl = agranda(300, 300, 1.1, 1.08)               # cabezas ampliadas a la medida de Ébano
+CAPULLO = _g(agranda(600, 600, 1, .912)[0](union(soft(sym("M499 282L596 282C676 292 716 350 720 430L716 474C706 552 644 594 572 598L499 598Z"), 4), canto(272, 398, 474))))      # del rey
+def cruz(*c): return move(cross(*c), d=.9, y=36)
+COPA = _g(agranda(582, 582, 1, .907)[0](soft(sym("M499 282L596 282C676 292 704 350 700 424C698 470 740 512 812 540C780 572 744 574 712 548C694 582 652 588 628 552C606 584 570 580 552 548C538 568 520 574 499 574Z"), 4)))
+CUPULA = oval(500, 578, 174, 114)
 ONDA = [(712,548,1),(694,574),(654,578),(628,552,1),(604,577),(572,574),(552,548,1),(534,568),(500,574),(466,568),(448,548,1),(428,574),(396,577),(372,552,1),(346,578),(306,574),(288,548,1)]
 MITRA = agranda(704, 704, 1, .934)[0](union(minus(soft(sym("M499 282L580 282C650 290 680 336 682 392C684 510 624 612 544 704L499 704Z"), 4), P("M352 700L404 716L496 520L448 498Z")), canto(222, 364, 430)))
 def boton(k): return union(soft(sym(f"M499 364L570 364C{630+k} 372 {656+k} 414 {660+k} 466C{658+k} {582+k} {600+k*.75:.0f} {652+k} 536 {680+k}C518 {690+k} 508 {702+k} 500 {720+k}L499 {720+k}Z"), 3), canto(200+k*.75, 438, 502))
-ALMENAS = union(rect(388, 676, 432, 900), rect(568, 676, 612, 900))
-CABEZA = union(soft(minus(rect(256, 550, 744, 762), ALMENAS), 6), soft(sym("M499 470L650 470C690 484 708 520 710 566L499 566Z"), 4))
-def rey(c): return pieza([c, CAPULLO], 326, 232, (140, 72, 274), (204, 249, 327), white=[line("M292 451L708 451", W, True)], rules=[(451, 234)])
-def dama(*g): return pieza([CUPULA, COPA], top=[gota(*g)], hw=326, a=232, st=(140, 72, 274), collar=(204, 249, 327), black=[line(curva([(x, y, *e) for x, y, *e in ONDA if 370 < x < 630]), LB, True)])
-def alfil(*g): return pieza([MITRA], top=[gota(*g)], hw=308, a=214, st=(128, 66, 274), collar=(182, 249, 327), rules=[(450, 148)])
-def peon(k): return pieza([boton(k)], 264, 184, (108, 54, 328), (158, 303, 381), rules=[(504, 136)])
+ALMENAS = union(rect(374, 676, 424, 900), rect(576, 676, 626, 900))
+CABEZA = union(soft(minus(rect(236, 548, 764, 770), ALMENAS), 6), soft(sym("M499 470L662 470C706 484 726 520 728 566L499 566Z"), 4))
+def rey(c): return pieza([c, CAPULLO], 326, 232, (140, 72, 287), (204, 262, 340), white=[line("M272 463L728 463", W, True)], rules=[(463, 258)])
+def dama(*g): return pieza([CUPULA, COPA], top=[gota(*g)], hw=326, a=232, st=(140, 72, 287), collar=(204, 262, 340), black=[_gl(curva([(x, y, *e) for x, y, *e in ONDA if 370 < x < 630]), LB, True)])
+def peon(k): return pieza([boton(k)], 264, 184, (108, 54, 341), (158, 316, 394), rules=[(504, 136)])
 # Lo macizo se ve más grande que lo hueco: la cruz, los remates y la cabeza del peón van algo menores en las negras.
 SET = {
  "king": rey(cruz(45, 120, 62, 70)),
- "queen": dama(636, 168, 66, 36),
- "bishop": alfil(672, 132, 60, 38),
+ "queen": dama(662, 162, 70, 38),
  "knight": knight(),
- "rook": pieza([CABEZA], 322, 228, (150, 108, 436), (206, 416, 480), rules=[(550, 176), (478, 140)], white=[line("M0 550L1000 550", W)]),
+ "rook": pieza([CABEZA], 322, 228, (156, 122, 436), (220, 416, 499), rules=[(548, 190), (485, 154)], white=[line("M0 548L1000 548", W)], holgado=True),
  "pawn": peon(10),
 }
-SET["bishop"]["white"] = union(SET["bishop"]["white"], inter(SET["bishop"]["sil"], line("M322 449L678 449", W)))
 SET["pawn"]["white"] = union(SET["pawn"]["white"], inter(SET["pawn"]["sil"], line("M334 503L666 503", W)))
-NEGRAS = {"king": rey(cruz(33, 110, 53, 58)), "queen": dama(638, 158, 55, 28), "bishop": alfil(674, 122, 50, 30), "pawn": peon(0)}
+NEGRAS = {"king": rey(cruz(33, 110, 53, 58)), "queen": dama(664, 152, 60, 30), "pawn": peon(0)}
 for n, p in NEGRAS.items(): SET[n].update({k: p[k] for k in ("black", "open", "body")}, bsil=p["sil"])
 PERFIL = {
- "king": (((60, 326), (150, 236), (270, 212), (444, 270)), ((0, 1), (480, 1), (580, 0))),
- "queen": (((60, 326), (150, 236), (270, 212), (420, 220)), ((0, 1), (300, 1), (440, 0))),
- "bishop": (((60, 308), (150, 214), (270, 188), (400, 222)), ((0, 1), (430, 1), (520, 0))),
+ "king": (((60, 326), (150, 236), (283, 212), (456, 298)), ((0, 1), (492, 1), (592, 0))),
+ "queen": (((60, 326), (150, 236), (283, 212), (420, 220)), ((0, 1), (300, 1), (440, 0))),
  "knight": (((60, 312), (150, 226)), ((178, 1), (270, 0))),
- "rook": (((60, 322), (150, 230), (460, 196), (570, 224)), ((570, 1), (762, .35))),
- "pawn": (((60, 264), (150, 186), (340, 158), (470, 206)), ((0, 1), (520, 1), (600, 0))),
+ "rook": (((60, 322), (150, 230), (460, 210), (560, 262)), ((560, 1), (770, .35))),
+ "pawn": (((60, 264), (150, 186), (353, 158), (470, 206)), ((0, 1), (520, 1), (600, 0))),
 }
 SET = perspectiva(SET, PERFIL)
+
+# --- Alfil, con sus listones ---
+from estilos.listones import alfil, espejo, liston
+# Listones largos que se afilan como los mechones de la crin.
+_l = trazo([(478, 120), (560, 60), (670, 46), (770, 78), (858, 80), (924, 46)], [84, 84, 84, 84, 74, 50])
+_f = (((112, 160), (190, 90), (280, 190), (430, 222)), ((0, 1), (460, 1), (550, 0)))
+def _a(*g): return alfil([canto(190, 262, 340), MITRA, gota(*g)], [espejo(_l), _l], _f, a=84, y=279, roce=(31, 18), white=[line("M322 449L678 449", W)], rules=[(450, 148), (326, 104), (256, 54)])
+SET["bishop"] = _a(672, 132, 60, 38); _b = _a(674, 122, 50, 30)
+SET["bishop"].update({k: _b[k] for k in ("black", "open", "body")}, bsil=_b["sil"])

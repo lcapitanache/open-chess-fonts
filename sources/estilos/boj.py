@@ -15,12 +15,12 @@ def waist(a, b, y):
     """Cintura del torneado: semiancho a junto a la base y b a la altura y."""
     return sym(f"M499 {T0-29}L{500+a} {T0-29}L{500+a} {T0}C{500+b+8} {T0+(y-T0)*.4:.0f} {500+b} {T0+(y-T0)*.7:.0f} {500+b} {y}L499 {y}Z")
 def oval(x, y, a, b): return move(circle(0, 0, 100), a=a/100, d=b/100, x=x, y=y)
-def pieza(parts, hw, a, white=(), black=(), rules=(), collar=None):
+def pieza(parts, hw, a, white=(), black=(), rules=(), collar=None, neto=True):
     """La negra es la silueta de la blanca con las líneas vaciadas. a: semiancho del cuerpo en la base; collar: semiancho, centro y filetes de arriba y abajo."""
     cuerpo, parts, rules = [waist(a, *parts[0])], parts[1:], list(rules)
     if collar:
         c, y = collar[:2]; cuerpo.append(pill(c, y-39, y+39)); rules += [(y+47, collar[2])]*(collar[2] > 0)+[(y-47, collar[3])]
-    r = blanca([*base(hw, a, a)[::-1], *cuerpo, *parts], cuts=white, roce=(18, 18))
+    r = blanca([*base(hw, a, a)[::-1], *cuerpo, *parts], cuts=white, roce=(18, 18), neto=neto)
     lines = union(*black, *(rule(*q) for q in rules), rule(T0+4, a-42), rule(71, hw-76))
     b = minus(r["sil"], lines)
     return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
@@ -95,18 +95,23 @@ CUP = sym("M499 342L618 342C640 470 676 560 728 640C676 664 590 676 499 676Z")
 SLOT = move(union(rect(-22, 0, 22, 500), circle(0, 0, 22)), a=.829, b=.559, c=-.559, d=.829, x=485, y=530)
 MITRE = sym("M499 320L590 320C648 372 674 450 650 528C626 606 564 648 526 712L499 712Z")
 CORONET = sym("M499 342L618 342C634 440 666 512 746 570C750 576 748 582 740 585C706 598 676 588 654 560C636 598 590 602 566 568C550 596 526 606 499 606Z")
-WAVES = "M374 578C396 588 420 584 434 562C450 586 474 596 500 596C526 596 550 586 566 562C580 584 604 588 626 578"
+WAVES = "M388 582C406 584 424 578 434 562C450 586 474 596 500 596C526 596 550 586 566 562C576 578 594 584 612 582"
 CRENELS = union(*(rect(x-24, 672, x+24, 900) for x in (430, 570)))
+# Cabezas ampliadas a la medida de Ébano; los grosores de línea no cambian.
+rey, rey_l = agranda(342, 300, 1.28, 1.14)
+dama, dama_l = agranda(342, 300, 1.42, 1.17)
+mitra = agranda(320, 292, 1.35, 1.08)[0]
 def king(top):
-    return pieza([(104, 330), move(top, d=.9, y=30), soft(CUP, 5)], 330, 176, collar=(192, 332, 100, 84),
-                 white=[line("M268 630C400 606 600 606 732 630", W, True)], black=[line("M332 620C434 607 566 607 668 620", LB, True)])
+    return pieza([(112, 288), move(top, d=.9, y=30), soft(rey(CUP), 5)], 330, 176, collar=(206, 290, 126, 90),
+                 white=[rey_l("M268 630C400 606 600 606 732 630", W, True)], black=[rey_l("M326 621C430 606 570 606 674 621", LB, True)])
+MITRA = [soft(mitra(minus(MITRE, SLOT)), 7), circle(500, 738, 60)]
+CABEZA = soft(minus(rect(236, 540, 764, 756), union(*(rect(x-29, 674, x+29, 900) for x in (413, 587)))), 6)
 
 SET = {
  "pawn": pieza([(82, 372), circle(500, 539, 142)], 262, 132, collar=(160, 386, 0, 60), black=[bajo(539, 142, 64)]),
- "rook": pieza([(134, 520), pill(184, 482, 576), soft(minus(rect(286, 556, 714, 744), CRENELS), 6)], 322, 178, rules=[(568, 161), (473, 106)]),
- "bishop": pieza([(92, 320), soft(minus(MITRE, SLOT), 7), circle(500, 734, 56)], 312, 160, collar=(168, 310, 86, 72)),
- "queen": pieza([(104, 330), oval(500, 584, 145, 126), soft(CORONET, 5), circle(500, 737, 56)], 330, 176, collar=(192, 332, 100, 84),
-                black=[line(WAVES, LB, True)]),
+ "rook": pieza([(152, 500), pill(226, 462, 569), CABEZA], 322, 186, rules=[(552, 200), (453, 122)]),
+ "queen": pieza([(112, 288), oval(500, 590, 184, 140), soft(dama(CORONET), 5), circle(500, 760, 62)], 330, 176, collar=(206, 290, 126, 90),
+                black=[dama_l(WAVES, LB, True)]),
  "king": king(cross(45, 120, 62, 70)),
  "knight": knight(),
 }
@@ -117,9 +122,14 @@ SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b[
 # Perspectiva: semiancho a cada altura y fuerza de la curva (1 en la base y los collarines, 0 en las cabezas).
 SET = perspectiva(SET, {
  "pawn": (((60, 258), (260, 150), (386, 160)), ((0, 1), (900, 1)), (539, 142)),
- "rook": (((60, 320), (270, 185), (480, 150), (560, 200)), ((560, 1), (744, .35))),
- "bishop": (((60, 310), (270, 168)), ((350, 1), (440, 0))),
+ "rook": (((60, 320), (270, 195), (470, 170), (550, 264)), ((550, 1), (756, .35))),
  "knight": (((60, 320), (270, 190)), ((205, 1), (290, 0))),
- "queen": (((60, 328), (270, 190)), ((370, 1), (460, 0))),
- "king": (((60, 328), (270, 190)), ((370, 1), (460, 0))),
+ "queen": (((60, 328), (270, 206)), ((340, 1), (440, 0))),
+ "king": (((60, 328), (270, 206)), ((340, 1), (440, 0))),
 })
+
+# --- Alfil, con sus listones ---
+from estilos.listones import alfil, espejo, liston
+# Ondas que acaban en un rizo hacia arriba, como la crin.
+_l = trazo([(466, 132), (560, 58), (670, 46), (794, 62), (874, 122), (866, 198), (790, 202)], [84, 84, 84, 84, 84, 84, 80])
+SET["bishop"] = alfil([pill(182, 243, 321), *MITRA], [espejo(_l), _l], (((112, 160), (190, 110), (280, 182)), ((0, 1), (320, 1), (420, 0))), y=256, rules=[(329, 104), (235, 68)])

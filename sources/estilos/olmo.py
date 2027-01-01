@@ -40,33 +40,38 @@ def knight():
     return final(r, union(inter(union(*lines(LB)), inset(r["sil"], 13)), rule(T0+4, 180), rule(71, 242)))
 
 # --- Las demás: cabeza grande sobre cuello corto ---
-CONO = agranda(430, 316, 1.28, 1.09)[0](sym("M499 430L590 430L672 598C676 612 668 620 654 624C610 640 560 648 499 648Z"))
-crece, linea = agranda(430, 316, 1.25, 1.22)
-CORONA = sym("M499 316L612 316C622 398 660 462 726 512C756 536 742 592 700 588C674 585 656 570 642 546C634 556 626 564 617 572C590 564 570 544 557 518C537 528 513 545 500 567L499 567Z")
+CONO = agranda(430, 316, 1.68, 1.22)[0](sym("M499 430L590 430L672 598C676 612 668 620 654 624C610 640 560 648 499 648Z"))
+crece, linea = agranda(430, 316, 1.78, 1.4)
+CORONA = agranda(316, 316, 1.42, 1.14)[0](sym("M499 316L612 316C622 398 660 462 726 512C756 536 742 592 700 588C674 585 656 570 642 546C634 556 626 564 617 572C590 564 570 544 557 518C537 528 513 545 500 567L499 567Z"))
 ONDA = linea("M408 617C426 616 440 600 454 582C474 588 490 602 500 618C510 602 526 588 546 582C560 600 574 616 592 617", LB, True)
-MITRA = agranda(404, 316, 1.3, 1.165)[0](minus(soft(sym("M499 404L588 404C596 452 644 498 644 560C644 626 574 664 520 722L499 722Z"), 4), P("M562 740L526 740L478 530L508 523Z")))
-ALMENAS = union(rect(372, 676, 420, 900), rect(580, 676, 628, 900))
+MITRA = agranda(404, 316, 1.5, 1.21)[0](minus(soft(sym("M499 404L588 404C596 452 644 498 644 560C644 626 574 664 520 722L499 722Z"), 4), P("M562 740L526 740L478 530L508 523Z")))
+ALMENAS = union(rect(356, 684, 410, 900), rect(590, 684, 644, 900))
 FALDA = soft(sym("M499 414L566 414C590 394 622 382 650 374C668 368 668 344 650 336C630 328 616 320 606 308L499 308Z"), 4)
-def rey(c): return torneada([c, CONO], 322, (136, 78, 262), collar=(204, 286), rules=[(501, 156)])
-def cruz(*c): return move(cross(*c), d=1.1, y=834-902*1.1)
+def rey(c): return torneada([c, CONO], 322, (136, 78, 285), collar=(222, 309), rules=[(520, 202)])
+def cruz(*c): return move(cross(*c), d=1.0, y=-72)
 def peon(r): return torneada([circle(500, 372+r, r)], 262, (100, 56, 322), union_pie=FALDA, black=[FILO])
 SET = {
  "king": rey(cruz(48, 130, 66, 70)),
- "queen": torneada([oval(500, 570, 116, 120), soft(CORONA, 3), circle(500, 720, 59)], 322, (134, 76, 262), collar=(200, 286), black=[ONDA]),
- "bishop": torneada([MITRA, circle(500, 722, 61)], 304, (124, 70, 262), collar=(176, 286)),
+ "queen": torneada([oval(500, 596, 166, 126), soft(CORONA, 3), circle(500, 768, 62)], 322, (134, 76, 285), collar=(218, 309), black=[ONDA]),
  "knight": knight(),
- "rook": torneada([sym("M499 446L650 446L670 490L696 502L696 540L499 540Z"), soft(minus(rect(266, 532, 734, 762), ALMENAS), 6)], 322, (172, 116, 458), rules=[(530, 166), (437, 88)]),
+ "rook": torneada([sym("M499 438L676 438L698 484L728 498L728 540L499 540Z"), soft(minus(rect(236, 530, 764, 776), ALMENAS), 6)], 322, (178, 134, 452), rules=[(526, 196), (429, 106)]),
  "pawn": peon(160),
 }
 # la cruz maciza se ve más pesada que la hueca: la del rey negro va más fina
 b = peon(152); SET["pawn"].update({k: b[k] for k in ("black", "open", "body")}, bsil=b["sil"])
 b = rey(cruz(36, 120, 57, 58)); SET["king"].update({k: b[k] for k in ("black", "open", "body")}, bsil=b["sil"])
 PERFIL = {
- "king": (((150, 320), (200, 236), (262, 216), (600, 230)), ((0, 1), (580, 1), (640, 0))),
- "queen": (((150, 320), (200, 232), (262, 212), (560, 230)), ((440, 1), (540, 0))),
- "bishop": (((150, 300), (200, 214), (262, 186), (440, 180)), ((300, 1), (400, 0))),
+ "king": (((150, 320), (200, 236), (285, 216), (600, 230)), ((0, 1), (580, 1), (640, 0))),
+ "queen": (((150, 320), (200, 232), (285, 212), (560, 230)), ((440, 1), (540, 0))),
  "knight": (((150, 310), (200, 230)), ((205, 1), (290, 0))),
- "rook": (((150, 314), (200, 224), (450, 160), (530, 226)), ((530, 1), (762, .35))),
+ "rook": (((150, 314), (200, 224), (450, 178), (530, 262)), ((530, 1), (776, .35))),
  "pawn": (((150, 260), (200, 180), (330, 140)), ((0, 1), (900, 1)), (532, 160)),
 }
 SET = perspectiva(SET, PERFIL)
+
+# --- Alfil, con sus listones ---
+from estilos.listones import alfil, espejo, liston
+# Doble onda, de punta en V.
+from estilos.adria import canto
+_l = liston([(478, 120, 1), (556, 52), (640, 46), (716, 74), (796, 48), (892, 42)], P("M840 44L960 124L960 -38Z")); _l = soft(_l, 4)
+SET["bishop"] = alfil([canto(182, 262, 345), MITRA, circle(500, 744, 64)], [espejo(_l), _l], (((112, 160), (190, 90), (280, 182)), ((0, 1), (310, 1), (420, 0))), a=84, y=280, rules=[(349, 110), (254, 54)])

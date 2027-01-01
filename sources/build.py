@@ -12,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.980"
+VERSION = "1.990"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -234,4 +234,4 @@ def build(style, board, color):
     print(family, len(order), "glifos", os.path.getsize(p), "bytes")
 
 if __name__ == "__main__":
-    with multiprocessing.Pool() as pool: pool.starmap(build, [(s, b, c) for s in STYLES for b in (0, 1) for c in (0, 1)], 1)
+    with multiprocessing.Pool() as pool: pool.starmap(build, [(s, b, c) for s in __import__("sys").argv[1:] or STYLES for b in (0, 1) for c in (0, 1)], 1)
