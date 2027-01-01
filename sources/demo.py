@@ -2,7 +2,7 @@
 """Genera ../demo.html, bilingüe y con las fuentes incrustadas. Ejecutar después de build.py."""
 import base64, json, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "")
-P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Viena", "Balaustre", "Corcel"]               # piezas
+P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel"]               # piezas
 F = ["Capitel", "Moneda", "Talla", "Escudo"]                               # fichas con pieza
 I = ["Capitel", "Casino", "Sello", "Torno", "Roseton"]                     # fichas con inicial, EN y ES
 S = P + F + [n + l for n in I for l in ("EN", "ES")]
@@ -10,7 +10,7 @@ def name(s):
     s = s.replace("Roseton", "Rosetón").replace("Ebano", "Ébano"); return s[:-2] + " " + s[-2:] if s[-2:] in ("EN", "ES") else s
 T = {
  "en": {
-  "intro": "Fourteen free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
+  "intro": "Twelve free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
   "fen": "Position (FEN)", "style": "Style", "palette": "Palette",
   "p0": "Wood", "p1": "Green", "p2": "Blue", "p3": "Gray",
   "Escaque": "General use and interfaces. Geometric, with a diamond motif.",
@@ -24,8 +24,6 @@ T = {
   "Arce": "On-screen boards and diagrams. Plain turned pieces with a hand-carved knight and a rook with a single slot.",
   "Olmo": "On-screen boards and diagrams. Classic tournament pieces; the knight has a serrated mane and the bishop an open cut.",
   "Tejo": "On-screen boards and diagrams. French café pieces; the knight is angular, with a stepped mane.",
-  "Viena": "On-screen boards and diagrams. Viennese coffeehouse pieces on bell-shaped bases; the bishop's cap takes the opposite color.",
-  "Balaustre": "On-screen boards and diagrams. Pear-shaped turned bodies, a ringed tower, an open-mitred bishop and a full-maned knight.",
   "Corcel": "On-screen boards and diagrams. Large heads with turned rims, and a knight with a bristling mane.",
   "pieces": "Pieces", "tokens": "Tokens", "initials": "Tokens with initials",
   "tokensp": "Flat pieces, like checkers, with the figures of each style.",
@@ -39,7 +37,7 @@ T = {
   "Roseton": "Light letters ringed by petals.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
-  "intro": "Catorce tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
+  "intro": "Doce tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
   "fen": "Posición (FEN)", "style": "Estilo", "palette": "Paleta",
   "p0": "Madera", "p1": "Verde", "p2": "Azul", "p3": "Gris",
   "Escaque": "Uso general e interfaces. Geométrica, con el rombo como motivo.",
@@ -53,8 +51,6 @@ T = {
   "Arce": "Tableros de pantalla y diagramas. Piezas torneadas sobrias, con el caballo tallado a mano y la torre de una sola ranura.",
   "Olmo": "Tableros de pantalla y diagramas. Piezas clásicas de torneo; el caballo lleva la crin dentada y el alfil, un corte abierto.",
   "Tejo": "Tableros de pantalla y diagramas. Piezas de café francés; el caballo es anguloso, con la crin en escalera.",
-  "Viena": "Tableros de pantalla y diagramas. Piezas de café vienés con base en campana; el gorro del alfil es del color contrario.",
-  "Balaustre": "Tableros de pantalla y diagramas. Cuerpos torneados en pera, torre de anillos, alfil de mitra abierta y caballo de gran crin.",
   "Corcel": "Tableros de pantalla y diagramas. Cabezas grandes de reborde torneado y un caballo de crin erizada.",
   "pieces": "Piezas", "tokens": "Fichas", "initials": "Fichas con iniciales",
   "tokensp": "Piezas planas, como las de damas, con las figuras de cada estilo.",

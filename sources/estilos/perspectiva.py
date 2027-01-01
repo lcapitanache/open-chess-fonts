@@ -10,11 +10,11 @@ def suave(t, y):
         if y <= b: z = (y-a)/(b-a); return u + (v-u)*z*z*(3-2*z)
     return t[-1][1]
 def curvar(p, f):
-    """Cada punto sube f(y)·x², con x medida desde el eje: las rectas horizontales quedan como arcos."""
+    """Cada punto sube f(x, y)·x², con x medida desde el eje: las rectas horizontales quedan como arcos."""
     r = pathops.Path(); pen = r.getPen(); u = ini = None
     def punto(c, t):
         while len(c) > 1: c = [tuple(a[k]+(b[k]-a[k])*t for k in (0, 1)) for a, b in zip(c, c[1:])]
-        x, y = c[0]; return x, y + f(y)*(x-500)**2
+        x, y = c[0]; return x, y + f(x, y)*(x-500)**2
     def tramo(*c):
         n = max(2 if len(c) > 3 else 1, math.ceil(math.dist(c[0], c[-1])/50))
         for i in range(n):
@@ -32,8 +32,12 @@ def curvar(p, f):
     return r
 def perspectiva(juego, perfil):
     """perfil da, por pieza, el semiancho a cada altura y la fuerza de la curva (las cabezas redondas no se curvan).
-    Un disco de semiancho h baja .085·h en el centro."""
+    Un disco de semiancho h baja .085·h en el centro. Un tercer dato, (altura del centro, radio), deja intacta una cabeza esférica."""
     def pieza(n, g):
-        h, k = perfil[n]; f = lambda y: .085*suave(k, y)/suave(h, y)
+        h, k, *bola = perfil[n]
+        def f(x, y):
+            v = .085*suave(k, y)/suave(h, y)
+            for c, r in bola: v *= suave(((r+1, 0), (r+26, 1)), math.hypot(x-500, y-c))
+            return v
         return {a: curvar(b, f) if b is not None else b for a, b in g.items()}
     return {n: pieza(n, g) for n, g in juego.items()}

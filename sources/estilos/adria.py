@@ -1,7 +1,7 @@
 """Adria: juego torneado de tipo Dubrovnik. Los discos se ven ligeramente desde arriba y la bolita del alfil es del color contrario."""
 import math
 from geometria import *
-from estilos.ebano import LW, LB, blanca, pill, rule, soft
+from estilos.ebano import LW, LB, W, bajo, blanca, pill, rule, soft
 from estilos.boj import trazo, oval
 from estilos.perspectiva import perspectiva
 
@@ -14,7 +14,7 @@ PERFIL = {
  "bishop": (((150, 300), (200, 200), (344, 154), (400, 112)), ((430, 1), (520, 0))),
  "knight": (((150, 310), (200, 230)), ((205, 1), (290, 0))),
  "rook": (((150, 314), (200, 220), (480, 160), (560, 190)), ((560, 1), (744, .35))),
- "pawn": (((150, 260), (200, 180), (380, 150)), ((430, 1), (480, 0))),
+ "pawn": (((150, 260), (200, 180), (380, 150)), ((0, 1), (900, 1)), (545, 132)),
 }
 
 # --- Torneado ------------------------------------------------------------------------------------------------
@@ -24,19 +24,24 @@ def base(hw, l, r):
         R = 500+hw; x = R-86; A = 500+a; m = (x-A)*.5
         return P(f"M499 56L{R-52} 56C{R-4} 76 {R-10} 138 {x} 158C{x-m:.0f} {158+m*.25:.0f} {A} {max(168, 158+m*.3):.0f} {A} {T0}L499 {T0}Z")
     return [union(half(r), move(half(l), a=-1, x=1000)), pill(hw, 0, 78)]
-def fuste(a, b, y):
-    """Fuste cóncavo: nace en un aro de semiancho a sobre la base y llega con semiancho b a la altura y."""
-    return sym(f"M499 {T0-15}L{500+a-6} {T0-15}C{500+a+14} {T0-15} {500+a+14} {T0+17} {500+a-4} {T0+22}"
-               f"C{500+b+(a-b)*.42:.0f} {T0+50} {500+b+6} {T0+(y-T0)*.62:.0f} {500+b} {y}L499 {y}Z")
+def canto(hw, y0, y1):
+    """Disco de canto redondeado."""
+    m, x = (y0+y1)/2, 500+hw
+    return sym(f"M499 {y0}L{x-46} {y0}C{x-16} {y0} {x} {m-15} {x} {m}C{x} {m+15} {x-16} {y1} {x-46} {y1}L499 {y1}Z")
+def pie(hw, f, b, y):
+    """Domo y cuello de un solo trazo: pasa por el semiancho f a la altura T0 y llega con semiancho b a la altura y."""
+    R = 500+hw; x = R-76; F = 500+f; d, e = x-F, f-b
+    return sym(f"M499 72L{R-24} 72C{R-2} 92 {R-6} 138 {x} 156C{x-d*.4:.0f} {156+d*.103:.0f} {F+d*.3:.0f} {T0-min(14, d*.14):.0f} {F} {T0}"
+               f"C{F-e*.45:.0f} {T0+14*e/d*1.3:.0f} {500+b} {T0+(y-T0)*.45:.0f} {500+b} {y}L499 {y}Z")
 def final(r, lines):
     b = minus(r["sil"], lines); return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
-def torneada(parts, hw, a, st, white=(), black=(), rules=(), collar=None, bola=None):
+def torneada(parts, hw, st, white=(), black=(), rules=(), collar=None, bola=None):
     """collar: semiancho y centro del disco, y semiancho del aro de encima. bola: remate del color contrario."""
-    parts, rules = [fuste(a, *st), *parts], list(rules)
+    cuerpo, rules = [pie(hw, st[0]+48, *st)], list(rules)
     if collar:
-        c, y, c2 = collar; parts += [pill(c, y-36, y+36), pill(c2, y+22, y+88)]; rules += [(y-45, st[0]-22), (y+40, c2-34)]
-    r = blanca([*base(hw, a-26, a-26), *parts], cuts=white)
-    lines = [*black, *(rule(*z) for z in rules), rule(T0-10, a-62), rule(71, hw-76)]
+        c, y, c2 = collar; cuerpo += [pill(c, y-36, y+36), pill(c2, y+17, y+99)]; rules += [(y-45, st[0]-22), (y+40, c2-34), (y+83, c2-40)]
+    r = blanca([pill(hw, 0, 78), *cuerpo, *parts], [line(f"M0 {T0}L1000 {T0}", W)], cuts=white, roce=(W+2, 18))
+    lines = [*black, *(rule(*z) for z in rules), rule(T0, st[0]+14), rule(75, hw-76)]
     if bola:
         x, y, R = bola; r["white"] = union(r["white"], circle(x, y, R-4)); lines.append(circle(x, y, R-19))
     return final(r, union(*lines))
@@ -79,7 +84,7 @@ def knight():
             o.append(t([(x+nx/h*m, y+ny/h*m) for m in (d, (e+d)/2, e)], .85, .85))
         return o
     x0, _, x1, _ = inter(body, rect(0, T0-1, 1000, T0+1)).bounds
-    r = blanca([*base(312, 500-x0, x1-500), body], cuts=lines(LW))
+    r = blanca([pill(312, 0, 78), inter(base(312, 500-x0, x1-500)[0], rect(0, 72, 1000, 900)), body], cuts=lines(LW))
     return final(r, union(inter(union(*lines(LB)), inset(r["sil"], 13)), line(f"M{x0+42:.0f} {T0+4}L{x1-42:.0f} {T0+4}", LB, True), rule(71, 236)))
 
 # --- Las demás -----------------------------------------------------------------------------------------------
@@ -92,13 +97,13 @@ HUEVO = sym("M499 400L566 400C574 470 620 522 620 590C620 664 562 706 499 706Z")
 ALM = union(*(rect(x-23, 690, x+23, 900) for x in (426, 574)))
 
 SET = {
- "king": torneada([circle(500, 776, 54), soft(REY, 6)], 322, 226, (104, 360), collar=(184, 386, 142)),
- "queen": torneada([circle(500, 752, 49), oval(500, 650, 112, 76), soft(DAMA, 5)], 322, 222, (102, 350), collar=(180, 374, 138),
-                   white=muescas(LW, 640), black=muescas(LB, 632, 4)),
- "bishop": torneada([circle(500, 742, 48), soft(HUEVO, 5)], 304, 186, (82, 320), collar=(154, 344, 112), bola=(500, 742, 48)),
+ "king": torneada([soft(REY, 6), circle(500, 760, 59)], 322, (104, 346), collar=(184, 370, 142)),
+ "queen": torneada([oval(500, 650, 112, 76), soft(DAMA, 5), circle(500, 750, 54)], 322, (102, 336), collar=(180, 360, 138),
+                   white=muescas(LW, 640), black=[*muescas(LB, 632, 4), rule(640, 132)]),
+ "bishop": torneada([soft(HUEVO, 5), circle(500, 730, 48)], 304, (82, 306), collar=(154, 330, 112), bola=(500, 730, 48)),
  "knight": knight(),
- "rook": torneada([pill(168, 500, 566), soft(minus(rect(300, 552, 700, 744), ALM), 10)], 316, 210, (142, 520), rules=[(560, 150), (491, 104)]),
- "pawn": torneada([circle(500, 560, 128), pill(150, 370, 442)], 262, 170, (74, 390), rules=[(451, 40), (361, 46)]),
+ "rook": torneada([pill(168, 500, 566), soft(minus(rect(300, 552, 700, 744), ALM), 10)], 316, (142, 520), rules=[(560, 145), (491, 104)]),
+ "pawn": torneada([pill(150, 362, 442), circle(500, 545, 132)], 262, (74, 384), black=[bajo(545, 132, 62)], rules=[(353, 46)]),
 }
 SET = perspectiva(SET, PERFIL)
 

@@ -4,7 +4,7 @@
 
 ## English
 
-Fourteen original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Twelve original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
@@ -25,8 +25,6 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | **Arce** | On-screen boards and diagrams | Plain turned pieces with a hand-carved knight and a rook with a single slot. *Arce* is Spanish for maple |
 | **Olmo** | On-screen boards and diagrams | Classic tournament pieces. The knight has a serrated mane and the bishop an open cut. *Olmo* is Spanish for elm |
 | **Tejo** | On-screen boards and diagrams | French café pieces with sharp-edged collars. The knight is angular, with a stepped mane. *Tejo* is Spanish for yew |
-| **Viena** | On-screen boards and diagrams | Viennese coffeehouse pieces on bell-shaped bases, with teardrop finials. The bishop's cap takes the opposite color |
-| **Balaustre** | On-screen boards and diagrams | Pear-shaped turned bodies, a conical ringed tower, an open-mitred bishop and a full-maned knight. The king wears a wide fluted crown, without a cross; *balaustre* is Spanish for baluster |
 | **Corcel** | On-screen boards and diagrams | Large heads with turned rims on short bodies, and a knight with a bristling mane. *Corcel* is Spanish for steed |
 
 **Tokens.** Flat pieces, like checkers, best on boards and at large sizes:
@@ -128,6 +126,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/demo.py` | Builds `demo.html` (English and Spanish) |
 | `sources/muestra.py` | Builds `muestra.pdf`, `portada.png` and `piezas.svg`; needs Chromium and `pdftoppm` |
 | `sources/test_fen.py` | Checks the boards |
+| `sources/calidad.py` | Measures the drawing and reports defects; [`CALIDAD.md`](sources/CALIDAD.md) is the checklist used before each release. Needs Pillow and numpy |
 
 To add a style, create `sources/estilos/name.py` with a `SET` dictionary and add the name to `STYLES` in `build.py`.
 
@@ -143,7 +142,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Catorce tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Doce tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
 
@@ -164,8 +163,6 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | **Arce** | Tableros de pantalla y diagramas | Piezas torneadas sobrias, con el caballo tallado a mano y la torre de una sola ranura |
 | **Olmo** | Tableros de pantalla y diagramas | Piezas clásicas de torneo. El caballo lleva la crin dentada y el alfil, un corte abierto |
 | **Tejo** | Tableros de pantalla y diagramas | Piezas de café francés, con collares de canto afilado. El caballo es anguloso, con la crin en escalera |
-| **Viena** | Tableros de pantalla y diagramas | Piezas de café vienés, con base en campana y remates en gota. El gorro del alfil es del color contrario |
-| **Balaustre** | Tableros de pantalla y diagramas | Cuerpos torneados en pera, torre cónica de anillos, alfil de mitra abierta y caballo de gran crin. El rey lleva una corona ancha y estriada, sin cruz |
 | **Corcel** | Tableros de pantalla y diagramas | Cabezas grandes de reborde torneado sobre cuerpos cortos, y un caballo de crin erizada |
 
 **Fichas.** Piezas planas, como las de damas. Lucen mejor en tableros y a buen tamaño:
@@ -267,6 +264,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/demo.py` | Genera `demo.html` (inglés y español) |
 | `sources/muestra.py` | Genera `muestra.pdf`, `portada.png` y `piezas.svg`; requiere Chromium y `pdftoppm` |
 | `sources/test_fen.py` | Comprueba los tableros |
+| `sources/calidad.py` | Mide el dibujo y avisa de los defectos; [`CALIDAD.md`](sources/CALIDAD.md) es la lista que se revisa antes de cada versión. Requiere Pillow y numpy |
 
 Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET` y añade el nombre a `STYLES` en `build.py`.
 

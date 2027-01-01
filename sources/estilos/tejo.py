@@ -1,19 +1,19 @@
 """Tejo: juego de café francés. Caballo de talla angulosa, con la crin en escalera, y alfil de corte a la izquierda."""
 from geometria import *
-from estilos.ebano import LW, LB, blanca, pill, rule, soft
+from estilos.ebano import LW, LB, W, bajo, blanca, pill, rule, soft
 from estilos.boj import trazo, oval
-from estilos.adria import fuste, final
-from estilos.arce import T0, base
+from estilos.adria import canto, final, pie
+from estilos.arce import T0, domo, peana
 from estilos.perspectiva import perspectiva
 
 def disco(hw, y0, y1, c=.45):
     """Collarín de canto afilado: plano en el centro y en cuña hacia los lados."""
     m, h = (y0+y1)/2, hw*c; return soft(sym(f"M499 {y0}L{500+h:.0f} {y0}C{500+hw*.8:.0f} {y0} {500+hw} {m-12} {500+hw} {m}C{500+hw} {m+12} {500+hw*.8:.0f} {y1} {500+h:.0f} {y1}L499 {y1}Z"), 3)
-def torneada(parts, hw, a, st, white=(), black=(), rules=(), collar=None):
-    parts, rules = [fuste(a, *st), *parts], list(rules)
+def torneada(parts, hw, st, white=(), black=(), rules=(), collar=None):
+    cuerpo, rules = [pie(hw, st[0]+48, *st)], list(rules)
     if collar:
-        c, y, c2 = collar; parts += [disco(c, y-40, y+38), pill(c2, y+22, y+84)]; rules += [(y-47, st[0]-22), (y+40, c2-32)]
-    return final(blanca([*base(hw, a-24), *parts], cuts=white), union(*black, *(rule(*z) for z in rules), rule(T0-10, a-58), rule(71, hw-70)))
+        c, y, c2 = collar; cuerpo += [disco(c, y-40, y+38), pill(c2, y+22, y+99)]; rules += [(y-47, st[0]-22), (y+40, c2-32), (y+83, c2-40)]
+    return final(blanca([peana(hw), *cuerpo, *parts], [line(f"M0 {T0}L1000 {T0}", W)], cuts=white, roce=(W+2, 18)), union(*black, *(rule(*z) for z in rules), rule(T0, st[0]+14), rule(75, hw-70)))
 
 # --- Caballo: calcado de la foto, en sus coordenadas (y hacia abajo) ---
 SX, SY = 2.85, 2.18
@@ -32,7 +32,7 @@ def knight():
         T = lambda ps, *ws: trazo(puntos(g(ps)), [w*k for k in ws])
         x, y = q(158, 408); e = 13 if neg else 0
         o = [minus(circle(x, y, 34*f), circle(x, y, 20)), circle(x, y, 8.5),
-             drop(*q(77, 407), 10*f, *q(82, 402)),
+             move(drop(*q(77, 407), 10*f, *q(82, 402)), x=0 if neg else 24, y=0 if neg else -18),       # más adentro en la blanca: no toca el contorno
              T([(72 if neg else 63,454),(85,451),(100,453),(112,458)], 1, 1, .5),                   # boca
              T([(150 if neg else 141,488),(167,490),(190,483),(221,466)], 1, 1, .9, .5),            # quijada
              T([(118,431),(130,428),(144,433)], .4, .9, .4),                                        # pómulo
@@ -44,7 +44,7 @@ def knight():
         for i, v in enumerate(PELDANOS):
             d = max(0, v-540)*.22; o.append(T([(231-d,v),(borde(v)-e,v)], .9, .9))
         return o
-    r = blanca([*base(312, 196), s], wcuts=lines(LW))
+    r = blanca([peana(312), domo(312, 196), s], wcuts=lines(LW))
     return final(r, union(inter(union(*lines(LB)), inset(r["sil"], 13)), rule(T0+4, 180), rule(71, 242)))
 
 # --- Las demás ---
@@ -55,13 +55,13 @@ ONDA = [(342,690),(368,672),(394,666),(420,682),(446,690),(472,672),(500,664),(5
 PERA = minus(soft(sym("M499 404L586 404C630 428 656 464 656 510C656 590 600 646 568 726L499 726Z"), 4), P("M450 546L476 555L416 744L390 735Z"))
 CABEZA = soft(minus(rect(338, 576, 662, 750), rect(472, 674, 528, 900)), 5)
 SET = {
- "king": torneada([CRUZ, pill(98, 618, 672), COPA], 322, 222, (104, 350), collar=(184, 374, 140), rules=[(590, 120)]),
- "queen": torneada([circle(500, 744, 56), CORONA], 322, 220, (102, 346), collar=(180, 370, 138),
-                   white=[line(curva(ONDA), LW, True)], black=[line(curva(ONDA), LB, True)]),
- "bishop": torneada([PERA, oval(500, 750, 80, 40)], 304, 188, (86, 318), collar=(160, 342, 120)),
+ "king": torneada([union(COPA, canto(104, 590, 666)), CRUZ], 322, (104, 336), collar=(184, 360, 140), rules=[(574, 112)]),
+ "queen": torneada([CORONA, circle(500, 758, 57)], 322, (102, 336), collar=(180, 360, 138),
+                   white=[line(curva([(x, y-14) for x, y in ONDA]), LW, True)], black=[line(curva([(min(max(x, 366), 634), y-14) for x, y in ONDA]), LB, True)]),
+ "bishop": torneada([PERA, oval(500, 744, 84, 48)], 304, (86, 310), collar=(160, 334, 120)),
  "knight": knight(),
- "rook": torneada([soft(sym("M499 508L636 508L648 584L499 584Z"), 4), CABEZA], 316, 208, (122, 516), rules=[(574, 134), (496, 90)]),
- "pawn": torneada([circle(500, 560, 130), disco(138, 364, 444, .3)], 262, 170, (76, 372), rules=[(450, 42), (354, 46)]),
+ "rook": torneada([soft(sym("M499 508L636 508L650 598L499 598Z"), 4), CABEZA], 316, (122, 528), rules=[(574, 127), (496, 90)]),
+ "pawn": torneada([disco(138, 362, 446, .3), circle(500, 548, 134)], 262, (76, 382), black=[bajo(548, 134, 66)], rules=[(354, 46)]),
 }
 PERFIL = {
  "king": (((150, 320), (200, 236), (376, 182), (440, 140), (600, 170)), ((0, 1), (600, 1), (680, 0))),
@@ -69,6 +69,6 @@ PERFIL = {
  "bishop": (((150, 300), (200, 200), (342, 156), (400, 120)), ((430, 1), (520, 0))),
  "knight": (((150, 310), (200, 230)), ((205, 1), (290, 0))),
  "rook": (((150, 314), (200, 218), (480, 134), (570, 164)), ((570, 1), (750, .4))),
- "pawn": (((150, 260), (200, 180), (360, 138)), ((420, 1), (470, 0))),
+ "pawn": (((150, 260), (200, 180), (360, 138)), ((0, 1), (900, 1)), (548, 134)),
 }
 SET = perspectiva(SET, PERFIL)

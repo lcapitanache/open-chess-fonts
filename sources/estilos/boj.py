@@ -1,7 +1,7 @@
 """Boj: juego torneado de base abombada, con collarines, y un caballo de crin suelta que termina en un rizo."""
 import math
 from geometria import *
-from estilos.ebano import LW, LB, blanca, cross, pill, rule, soft
+from estilos.ebano import LW, LB, W, bajo, blanca, cross, pill, rule, soft
 from estilos.perspectiva import perspectiva
 
 T0 = 188                     # altura de la base abombada
@@ -17,10 +17,10 @@ def waist(a, b, y):
 def oval(x, y, a, b): return move(circle(0, 0, 100), a=a/100, d=b/100, x=x, y=y)
 def pieza(parts, hw, a, white=(), black=(), rules=(), collar=None):
     """La negra es la silueta de la blanca con las líneas vaciadas. a: semiancho del cuerpo en la base; collar: semiancho, centro y filetes de arriba y abajo."""
-    parts, rules = [waist(a, *parts[0]), *parts[1:]], list(rules)
+    cuerpo, parts, rules = [waist(a, *parts[0])], parts[1:], list(rules)
     if collar:
-        c, y = collar[:2]; parts.append(pill(c, y-38, y+38)); rules += [(y+47, collar[2]), (y-47, collar[3])]
-    r = blanca([*base(hw, a, a), *parts], cuts=white)
+        c, y = collar[:2]; cuerpo.append(pill(c, y-39, y+39)); rules += [(y+47, collar[2])]*(collar[2] > 0)+[(y-47, collar[3])]
+    r = blanca([*base(hw, a, a)[::-1], *cuerpo, *parts], cuts=white, roce=(18, 18))
     lines = union(*black, *(rule(*q) for q in rules), rule(T0+4, a-42), rule(71, hw-76))
     b = minus(r["sil"], lines)
     return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
@@ -77,34 +77,35 @@ def knight():
         return opened(minus(circle(x, y, r), P("M" + "L".join(f"{u:.1f} {v:.1f}" for u, v in p) + "Z")), 3)
     def lines(w):
         g = 1 if w == LW else .93
-        o = [drop(*q(226, 1186), 11*g, *q(250, 1134)), ojo(g)]
+        o = [move(drop(*q(226, 1186), 11*g, *q(250, 1134)), x=12 if w == LW else 0, y=10 if w == LW else 0), ojo(g)]
         for ps, ws, d in LINEAS:
             if d and w == LB:
                 (x, y), (u, v) = ps[:2]; f = d/math.hypot(u-x, v-y); ps = ((x+(u-x)*f, y+(v-y)*f), *ps[1:])
             o.append(trazo([q(*z) for z in ps], [w*t for t in ws]))
         return o
     x0, _, x1, _ = inter(body, rect(0, T0-1, 1000, T0+1)).bounds
-    r = blanca([*base(322, 500-x0, x1-500), body], cuts=lines(LW))
+    r = blanca([*base(322, 500-x0, x1-500)[::-1], body], cuts=lines(LW), roce=(18, 18))
     cut = union(inter(union(*lines(LB)), inset(r["sil"], 13)), line(f"M{x0+42:.0f} {T0+4}L{x1-42:.0f} {T0+4}", LB, True), rule(71, 246))
+    r["white"] = union(r["white"], circle(782, 565, 9))     # cierra un hueco diminuto junto al rizo
     b = minus(r["sil"], cut)
     return dict(r, black=b, open=b, body=minus(inner(r["sil"]), cut))
 
 # --- Las demás -----------------------------------------------------------------------------------------------
-CUP = sym("M499 340L618 340C640 470 676 560 728 640C676 664 590 676 499 676Z")
+CUP = sym("M499 342L618 342C640 470 676 560 728 640C676 664 590 676 499 676Z")
 SLOT = move(union(rect(-22, 0, 22, 500), circle(0, 0, 22)), a=.829, b=.559, c=-.559, d=.829, x=485, y=530)
-MITRE = sym("M499 314L590 314C648 372 674 450 650 528C626 606 564 648 526 712L499 712Z")
-CORONET = sym("M499 340L618 340C634 440 666 512 746 570C750 576 748 582 740 585C706 598 676 588 654 560C636 598 590 602 566 568C550 596 526 606 499 606Z")
+MITRE = sym("M499 320L590 320C648 372 674 450 650 528C626 606 564 648 526 712L499 712Z")
+CORONET = sym("M499 342L618 342C634 440 666 512 746 570C750 576 748 582 740 585C706 598 676 588 654 560C636 598 590 602 566 568C550 596 526 606 499 606Z")
 WAVES = "M374 578C396 588 420 584 434 562C450 586 474 596 500 596C526 596 550 586 566 562C580 584 604 588 626 578"
 CRENELS = union(*(rect(x-24, 672, x+24, 900) for x in (430, 570)))
 def king(top):
-    return pieza([(104, 330), move(top, d=.9, y=18), soft(CUP, 5)], 330, 176, collar=(192, 332, 100, 84),
-                 white=[line("M268 630C400 606 600 606 732 630", LW, True)], black=[line("M332 620C434 607 566 607 668 620", LB, True)])
+    return pieza([(104, 330), move(top, d=.9, y=30), soft(CUP, 5)], 330, 176, collar=(192, 332, 100, 84),
+                 white=[line("M268 630C400 606 600 606 732 630", W, True)], black=[line("M332 620C434 607 566 607 668 620", LB, True)])
 
 SET = {
- "pawn": pieza([(82, 372), circle(500, 556, 138)], 262, 132, collar=(160, 386, 28, 60)),
- "rook": pieza([(134, 520), pill(184, 490, 568), soft(minus(rect(286, 556, 714, 744), CRENELS), 6)], 322, 178, rules=[(566, 176), (481, 106)]),
- "bishop": pieza([(92, 320), circle(500, 734, 53), soft(minus(MITRE, SLOT), 7)], 312, 160, collar=(168, 310, 86, 72)),
- "queen": pieza([(104, 330), circle(500, 747, 53), oval(500, 584, 145, 126), soft(CORONET, 5)], 330, 176, collar=(192, 332, 100, 84),
+ "pawn": pieza([(82, 372), circle(500, 539, 142)], 262, 132, collar=(160, 386, 0, 60), black=[bajo(539, 142, 64)]),
+ "rook": pieza([(134, 520), pill(184, 482, 576), soft(minus(rect(286, 556, 714, 744), CRENELS), 6)], 322, 178, rules=[(568, 161), (473, 106)]),
+ "bishop": pieza([(92, 320), soft(minus(MITRE, SLOT), 7), circle(500, 734, 56)], 312, 160, collar=(168, 310, 86, 72)),
+ "queen": pieza([(104, 330), oval(500, 584, 145, 126), soft(CORONET, 5), circle(500, 737, 56)], 330, 176, collar=(192, 332, 100, 84),
                 black=[line(WAVES, LB, True)]),
  "king": king(cross(45, 120, 62, 70)),
  "knight": knight(),
@@ -115,7 +116,7 @@ SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b[
 
 # Perspectiva: semiancho a cada altura y fuerza de la curva (1 en la base y los collarines, 0 en las cabezas).
 SET = perspectiva(SET, {
- "pawn": (((60, 258), (260, 150), (386, 160)), ((420, 1), (470, 0))),
+ "pawn": (((60, 258), (260, 150), (386, 160)), ((0, 1), (900, 1)), (539, 142)),
  "rook": (((60, 320), (270, 185), (480, 150), (560, 200)), ((560, 1), (744, .35))),
  "bishop": (((60, 310), (270, 168)), ((350, 1), (440, 0))),
  "knight": (((60, 320), (270, 190)), ((205, 1), (290, 0))),

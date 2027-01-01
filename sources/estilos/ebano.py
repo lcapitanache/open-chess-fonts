@@ -1,35 +1,66 @@
 """Ébano: juego torneado de madera. Piezas limpias y un caballo de crin recortada en bloques."""
 import math
+import pathops
 from geometria import *
 from estilos.perspectiva import perspectiva
 
 W = 29                       # contorno de las blancas
 LW, LB = 21, 18              # líneas interiores: en las negras van más finas, porque el blanco sobre negro engorda
 FOOT = 134                   # altura de la peana
-IN = FOOT - 12
+IN = FOOT - 17
 
 def pill(hw, y0, y1): return rect(500-hw, y0, 500+hw, y1, (y1-y0)/2)
 def base(hw): return [pill(hw-38, 55, FOOT), pill(hw, 0, 78)]
 def rule(y, hw): return line(f"M{500-hw} {y}L{500+hw} {y}", LB, True)
+def bajo(y, r, hw):
+    """Línea de las negras que sigue por dentro la curva de una bola de centro (500, y) y radio r, igual que su contorno en las blancas."""
+    r -= W/2; d = (r*r-hw*hw)**.5; k = 4/3*math.tan(math.asin(hw/r)/2)
+    return line(f"M{500-hw} {y-d:.1f}C{500-hw+k*d:.1f} {y-d-k*hw:.1f} {500+hw-k*d:.1f} {y-d-k*hw:.1f} {500+hw} {y-d:.1f}", LB, True)
 def soft(p, r):
     q = inset(p, r); return union(q, stroked(q, 2*r))
 def neck(hw, top, y):
     return sym(f"M499 {IN}L{500+hw} {IN}L{500+hw} {FOOT}C{500+hw*.5+top*.5:.0f} {FOOT+(y-FOOT)*.3:.0f} {500+top} {FOOT+(y-FOOT)*.6:.0f} {500+top} {y}L499 {y}Z")
-def blanca(parts, **k):
+def area(p):
+    q = pathops.Path(p); q.simplify(fix_winding=True); return abs(q.area)
+def limpio(o, parts, w):
+    """Ninguna mancha: lejos del contorno de todas las partes no puede quedar tinta."""
+    q = o
+    for p in parts: q = minus(q, stroked(p, 2*w+12))
+    return area(q) < 900
+def contorno(p, w):
+    """ring comprobado: skia rellena a veces media figura, y basta mover el grosor unas décimas para evitarlo."""
+    for d in (0, .1, -.1, .2, -.2, .3, -.3, .45, -.45):
+        q = ring(p, w+d, True)
+        if limpio(q, [p], w) and area(minus(inter(p, stroked(p, 2*w-3)), q)) < 60: return q
+    raise ValueError("contorno roto")
+def blanca(parts, wcuts=(), cuts=(), w=W, roce=(W+2, W+2)):
+    """Apila las partes de atrás hacia delante. Cada una lleva su contorno entero por dentro y borra el de detrás donde se tocan,
+    así que en cada unión queda una sola línea, del mismo grosor que el contorno. roce: hasta qué distancia borra, la segunda
+    parte y las demás; con discos finos ha de ser menor que su hueco."""
     for e in (0, .3, -.3, .6):      # skia falla con algunas coincidencias exactas: se reintenta con otro hueco
-        try: return compose(parts, w=W, gap=20+e, round=True, **k)
+        try: r = compose(parts, cuts, wcuts=wcuts, w=w, gap=20+e, round=True); break
         except Exception as x: error = x
-    raise error
-def C(parts, hw, shaft, white=(), black=(), solid=(), rules=(), collar=None, k=1, bead=(), **kw):
+    else: raise error
+    f = lambda p: contorno(p, w); s = r["sil"]; v = []
+    for m, d in ((0, 0), (0, .2), (.5, .4), (-.5, .1), (1, .3), (-1, .6), (1.7, .5), (2.6, .25)):    # y a veces devuelve un relleno o un hueco: se comprueba y se prueba otra distancia
+        o, borde = f(parts[0]), contorno(s, w-d)
+        for i, p in enumerate(parts[1:]): o = union(minus(o, union(p, stroked(p, 2*(roce[i > 0]+m)))), f(p))
+        q, o = o, inter(s, union(borde, o)); v.append(area(o)/area(borde))
+        bien = max(area(minus(minus(o, borde), q)), area(minus(borde, o)), area(minus(q, o))) < 100
+        if 1 < v[-1] < 2.2 and limpio(o, parts, w) and bien: break
+    else: raise ValueError(f"contorno roto: {v}")
+    for c in (*cuts, *wcuts): o = union(o, inter(s, c))
+    return dict(r, white=o)
+def C(parts, hw, shaft, white=(), black=(), rules=(), collar=None, k=1, bead=(), arcos=(), **kw):
     """La negra es la silueta de la blanca con las mismas líneas vaciadas. k ajusta la altura por encima de la peana
     sin cambiar el grosor de filetes (rules) y collarines (collar: semiancho, centro y filetes de arriba y abajo)."""
     at = lambda y: FOOT + (y-FOOT)*k
     rules = [(at(y), hw1) for y, hw1 in rules]
-    parts, white, black, solid = ([move(p, d=k, y=FOOT*(1-k)) for p in ps] for ps in (parts, white, black, solid))
+    parts, white, black = ([move(p, d=k, y=FOOT*(1-k)) for p in ps] for ps in (parts, white, black))
     if collar:
-        c, y = collar[0], at(collar[1]); solid.append(pill(c, y-26, y+26)); rules += [(y+35, collar[2]), (y-35, collar[3])]
-    black += [rule(*q) for q in rules]
-    r = blanca([*bead, *parts, *base(hw)], cuts=white, solid=solid, **kw)
+        c, y = collar[0], at(collar[1]); parts.insert(1, pill(c, y-40, y+40)); rules += [(y+44, collar[2])]*(collar[2] > 0)+[(y-46, collar[3])]*(collar[3] > 0)
+    black += [*(rule(*q) for q in rules), *arcos]
+    r = blanca([*base(hw)[::-1], *parts, *bead], cuts=white, roce=(18, 18), **kw)
     lines = union(*black, rule(146, shaft), rule(71, hw-74))
     b = minus(r["sil"], lines)
     return dict(r, black=b, open=b, body=minus(inner(r["sil"]), lines))
@@ -84,8 +115,8 @@ def knight():
 NOTCH = union(*(union(rect(x-28, 670, x+28, 900), circle(x, 670, 28)) for x in (408, 592)))
 SLOT = move(union(rect(-31, 0, 31, 500), circle(0, 0, 31)), a=.906, b=.423, c=-.423, d=.906, x=468, y=520)
 MITRE = sym("M499 286L628 286C732 360 754 474 696 578C648 664 560 696 540 772L499 772Z")
-CORONET = sym("M499 262L660 262C684 392 752 516 860 616C806 636 752 612 716 572C692 638 628 652 590 590C568 636 536 652 499 652Z")
-CUP = sym("M499 262L654 262C670 394 716 500 794 580L499 680Z")
+CORONET = sym("M499 264.5L660 264.5C684 392 752 516 860 616C806 636 752 612 716 572C692 638 628 652 590 590C568 636 536 652 499 652Z")
+CUP = sym("M499 264.5L654 264.5C670 394 716 500 794 580L499 680Z")
 def cross(n, a, h, t, c=794):
     """Cruz patada. n: medio grosor en el cruce; a, h: alcance y media altura de los brazos; t: medio ancho arriba."""
     return sym(f"M499 902L{500+t} 902C{500+t-12} 880 {502+n} {c+n+16} {500+n} {c+n}C{518+n} {c+n+2} {500+a-22} {c+h-8} {500+a} {c+h}L{500+a} {c-h}"
@@ -93,17 +124,16 @@ def cross(n, a, h, t, c=794):
 BEAD = 64                    # bolita del alfil y de la dama
 
 def king(top):
-    return C([neck(214, 184, 256), top, soft(CUP, 5)], 330, 178, k=.906, collar=(222, 252, 126, 152),
-             white=[line("M222 566C400 543 600 543 778 566", LW/.906, True)], black=[line("M258 560C420 541 580 541 742 560", LB/.906, True)])
+    return C([neck(214, 184, 256), top, soft(CUP, 5)], 330, 178, k=.906, collar=(222, 252, 126, 146),
+             white=[line("M222 566C400 543 600 543 778 566", W/.906, True)], black=[line("M258 560C420 541 580 541 742 560", LB/.906, True)])
 
 SET = {
- "pawn": C([neck(184, 98, 410)], 256, 148, k=.962, bead=[circle(500, 553, 137)], collar=(172, 412, 46, 64)),
- "rook": C([neck(222, 178, 540), soft(minus(rect(236, 556, 764, 786), NOTCH), 6)], 322, 186, k=.936, rules=[(578, 206), (503, 142)],
-           solid=[sym("M499 512L688 512C702 538 726 550 752 568L499 568Z")]),
- "bishop": C([neck(206, 128, 270), soft(move(minus(MITRE, SLOT), d=.92, y=23), 7)], 312, 170, k=.9, bead=[circle(500, 720, BEAD)], collar=(186, 262, 104, 102)),
+ "pawn": C([neck(184, 98, 410)], 256, 148, k=.962, bead=[circle(500, 554, 142)], collar=(172, 412, 0, 64), arcos=[bajo(554, 142, 64)]),
+ "rook": C([neck(222, 178, 540), sym("M499 500L690 500C704 540 722 560 740 590L499 590Z"), soft(minus(rect(236, 556, 764, 786), NOTCH), 6)], 322, 186, k=.936, rules=[(562, 190), (492, 142)]),
+ "bishop": C([neck(206, 128, 270), soft(move(minus(MITRE, SLOT), d=.92, y=23), 7)], 312, 164, k=.9, bead=[circle(500, 709, BEAD)], collar=(186, 273, 104, 98)),
  "knight": knight(),
- "queen": C([neck(214, 184, 256), circle(500, 616, 144), soft(CORONET, 6)], 330, 178, k=.888, bead=[circle(500, 742, BEAD)], collar=(222, 252, 130, 152),
-            black=[line("M416 600C436 636 466 652 500 652C534 652 564 636 584 600", LB/.94, True)]),
+ "queen": C([neck(214, 184, 256), circle(500, 616, 144), soft(CORONET, 6)], 330, 178, k=.888, bead=[circle(500, 726, BEAD)], collar=(222, 252, 130, 146),
+            black=[line("M384 618C392 614 400 606 410 592C430 636 464 652 500 652C536 652 570 636 590 592C600 606 608 614 616 618", LB/.94, True)]),
  "king": king(cross(45, 120, 62, 70)),
 }
 # la cruz maciza se ve más pesada que la hueca: la del rey negro va más fina
@@ -112,7 +142,7 @@ SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b[
 
 # Perspectiva: semiancho a cada altura y fuerza de la curva (1 en la base y los collarines, 0 en las cabezas).
 SET = perspectiva(SET, {
- "pawn": (((50, 252), (140, 180), (412, 172)), ((440, 1), (490, 0))),
+ "pawn": (((50, 252), (140, 180), (412, 172)), ((0, 1), (900, 1)), (554, 142)),
  "rook": (((50, 320), (146, 220), (500, 190), (580, 250)), ((580, 1), (736, .35))),
  "bishop": (((50, 308), (146, 200), (250, 186)), ((290, 1), (400, 0))),
  "knight": (((50, 320), (146, 215)), ((150, 1), (250, 0))),
