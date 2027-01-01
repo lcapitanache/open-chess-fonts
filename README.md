@@ -6,9 +6,9 @@
 
 Five original, free chess typefaces and eight token designs. Use them for notation (2.♘f3 ♞c6), to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
-![Sample of the collection](muestra.png)
+<a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
-Open `demo.html` in a browser to try them with your own positions.
+See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a browser to try them with your own positions.
 
 ### Styles
 
@@ -117,6 +117,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/geometria.py` | Shared drawing tools |
 | `sources/build.py` | Builds the fonts |
 | `sources/demo.py` | Builds `demo.html` (English and Spanish) |
+| `sources/muestra.py` | Builds `muestra.pdf` and `portada.png`; needs Chromium and `pdftoppm` |
 | `sources/test_fen.py` | Checks the boards |
 
 To add a style, create `sources/estilos/name.py` with a `SET` dictionary and add the name to `STYLES` in `build.py`.
@@ -135,7 +136,9 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 Cinco tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación (2.♘f3 ♞c6), para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
-Abre `demo.html` en el navegador para probarlas con tus posiciones.
+<a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
+
+Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el navegador para probarlas con tus posiciones.
 
 ### Estilos
 
@@ -244,6 +247,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/geometria.py` | Herramientas de dibujo comunes |
 | `sources/build.py` | Genera las fuentes |
 | `sources/demo.py` | Genera `demo.html` (inglés y español) |
+| `sources/muestra.py` | Genera `muestra.pdf` y `portada.png`; requiere Chromium y `pdftoppm` |
 | `sources/test_fen.py` | Comprueba los tableros |
 
 Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET` y añade el nombre a `STYLES` en `build.py`.
