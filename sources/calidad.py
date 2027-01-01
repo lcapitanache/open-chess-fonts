@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 TTF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts", "ttf")
-ESTILOS = ["Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel", "Brida"]     # los de la línea de 29 unidades
+ESTILOS = ["Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel", "Brida", "Sillar"]     # los de la línea de 29 unidades
 W = 29                                       # grosor del contorno y de las uniones
 MACIZAS = {("Adria", "B"), ("Adria", "K")}                   # remate del color contrario, a propósito
 CUPULAS = {"Corcel"}                         # peón sin cabeza esférica
