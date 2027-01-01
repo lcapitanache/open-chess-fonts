@@ -2,6 +2,7 @@
 import math
 from geometria import *
 from estilos.ebano import LW, LB, blanca, cross, pill, rule, soft
+from estilos.perspectiva import perspectiva
 
 T0 = 188                     # altura de la base abombada
 
@@ -97,7 +98,7 @@ WAVES = "M374 578C396 588 420 584 434 562C450 586 474 596 500 596C526 596 550 58
 CRENELS = union(*(rect(x-24, 672, x+24, 900) for x in (430, 570)))
 def king(top):
     return pieza([(104, 330), move(top, d=.9, y=18), soft(CUP, 5)], 330, 176, collar=(192, 332, 100, 84),
-                 white=[line("M268 630C400 606 600 606 732 630", LW, True)], black=[line("M304 626C420 606 580 606 696 626", LB, True)])
+                 white=[line("M268 630C400 606 600 606 732 630", LW, True)], black=[line("M332 620C434 607 566 607 668 620", LB, True)])
 
 SET = {
  "pawn": pieza([(82, 372), circle(500, 556, 138)], 262, 132, collar=(160, 386, 28, 60)),
@@ -111,3 +112,13 @@ SET = {
 # La cruz del rey negro es más fina: maciza, con la forma de la blanca se vería más pesada.
 _b = king(cross(32, 110, 53, 58))
 SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b["sil"])
+
+# Perspectiva: semiancho a cada altura y fuerza de la curva (1 en la base y los collarines, 0 en las cabezas).
+SET = perspectiva(SET, {
+ "pawn": (((60, 258), (260, 150), (386, 160)), ((420, 1), (470, 0))),
+ "rook": (((60, 320), (270, 185), (480, 150), (560, 200)), ((560, 1), (744, .35))),
+ "bishop": (((60, 310), (270, 168)), ((350, 1), (440, 0))),
+ "knight": (((60, 320), (270, 190)), ((205, 1), (290, 0))),
+ "queen": (((60, 328), (270, 190)), ((370, 1), (460, 0))),
+ "king": (((60, 328), (270, 190)), ((370, 1), (460, 0))),
+})

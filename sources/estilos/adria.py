@@ -1,42 +1,13 @@
 """Adria: juego torneado de tipo Dubrovnik. Los discos se ven ligeramente desde arriba y la bolita del alfil es del color contrario."""
 import math
-import pathops
-from fontTools.pens.basePen import decomposeQuadraticSegment
 from geometria import *
 from estilos.ebano import LW, LB, blanca, pill, rule, soft
 from estilos.boj import trazo, oval
+from estilos.perspectiva import perspectiva
 
 T0 = 188                     # altura de la base abombada
 
-# --- Perspectiva ---------------------------------------------------------------------------------------------
-def suave(t, y):
-    """Valor a la altura y de una tabla de pares (altura, valor), con transiciones suaves."""
-    if y <= t[0][0]: return t[0][1]
-    for (a, u), (b, v) in zip(t, t[1:]):
-        if y <= b: z = (y-a)/(b-a); return u + (v-u)*z*z*(3-2*z)
-    return t[-1][1]
-def curvar(p, f):
-    """Cada punto sube f(y)·x², con x medida desde el eje: las rectas horizontales quedan como arcos."""
-    r = pathops.Path(); pen = r.getPen(); u = ini = None
-    def punto(c, t):
-        while len(c) > 1: c = [tuple(a[k]+(b[k]-a[k])*t for k in (0, 1)) for a, b in zip(c, c[1:])]
-        x, y = c[0]; return x, y + f(y)*(x-500)**2
-    def tramo(*c):
-        n = max(2 if len(c) > 3 else 1, math.ceil(math.dist(c[0], c[-1])/50))
-        for i in range(n):
-            a, m, b = (punto(c, (i+h)/n) for h in (0, .5, 1))
-            pen.qCurveTo(tuple(2*m[k]-(a[k]+b[k])/2 for k in (0, 1)), b)
-    for o, ps in p.segments:
-        if o == "moveTo": u = ini = ps[0]; pen.moveTo(punto(ps, 0))
-        elif o == "lineTo": tramo(u, ps[0]); u = ps[0]
-        elif o == "curveTo": tramo(u, *ps); u = ps[-1]
-        elif o == "qCurveTo":
-            for c, b in decomposeQuadraticSegment(ps): tramo(u, c, b); u = b
-        else:
-            if math.dist(u, ini) > .01: tramo(u, ini)
-            pen.closePath()
-    return r
-# Por pieza: semiancho a cada altura y fuerza de la curva. Las cabezas redondas no se curvan.
+# Perspectiva. Por pieza: semiancho a cada altura y fuerza de la curva. Las cabezas redondas no se curvan.
 PERFIL = {
  "king": (((150, 320), (200, 240), (386, 184), (450, 142)), ((470, 1), (560, 0))),
  "queen": (((150, 320), (200, 236), (374, 180), (440, 138), (560, 138), (640, 190)), ((0, 1),)),
@@ -45,10 +16,6 @@ PERFIL = {
  "rook": (((150, 314), (200, 220), (480, 160), (560, 190)), ((560, 1), (744, .35))),
  "pawn": (((150, 260), (200, 180), (380, 150)), ((430, 1), (480, 0))),
 }
-def perspectiva(n, g):
-    """Un disco de semiancho h baja .085·h en el centro."""
-    h, k = PERFIL[n]; f = lambda y: .085*suave(k, y)/suave(h, y)
-    return {a: curvar(b, f) if b is not None else b for a, b in g.items()}
 
 # --- Torneado ------------------------------------------------------------------------------------------------
 def base(hw, l, r):
@@ -133,5 +100,5 @@ SET = {
  "rook": torneada([pill(168, 500, 566), soft(minus(rect(300, 552, 700, 744), ALM), 10)], 316, 210, (142, 520), rules=[(560, 150), (491, 104)]),
  "pawn": torneada([circle(500, 560, 128), pill(150, 370, 442)], 262, 170, (74, 390), rules=[(451, 40), (361, 46)]),
 }
-SET = {n: perspectiva(n, g) for n, g in SET.items()}
+SET = perspectiva(SET, PERFIL)
 

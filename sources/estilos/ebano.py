@@ -1,6 +1,7 @@
 """Ébano: juego torneado de madera. Piezas limpias y un caballo de crin recortada en bloques."""
 import math
 from geometria import *
+from estilos.perspectiva import perspectiva
 
 W = 29                       # contorno de las blancas
 LW, LB = 21, 18              # líneas interiores: en las negras van más finas, porque el blanco sobre negro engorda
@@ -108,3 +109,13 @@ SET = {
 # la cruz maciza se ve más pesada que la hueca: la del rey negro va más fina
 _b = king(cross(32, 110, 53, 58))
 SET["king"].update(black=_b["black"], open=_b["open"], body=_b["body"], bsil=_b["sil"])
+
+# Perspectiva: semiancho a cada altura y fuerza de la curva (1 en la base y los collarines, 0 en las cabezas).
+SET = perspectiva(SET, {
+ "pawn": (((50, 252), (140, 180), (412, 172)), ((440, 1), (490, 0))),
+ "rook": (((50, 320), (146, 220), (500, 190), (580, 250)), ((580, 1), (736, .35))),
+ "bishop": (((50, 308), (146, 200), (250, 186)), ((290, 1), (400, 0))),
+ "knight": (((50, 320), (146, 215)), ((150, 1), (250, 0))),
+ "queen": (((50, 328), (146, 215), (240, 222)), ((280, 1), (400, 0))),
+ "king": (((50, 328), (146, 215), (240, 222)), ((280, 1), (400, 0))),
+})
