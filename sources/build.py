@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera la colección Marfil en ../fonts (TTF y WOFF2)."""
 import importlib
+import multiprocessing
 import os
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -11,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.300"
+VERSION = "1.400"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -20,7 +21,9 @@ DIGITS = "one two three four five six seven eight".split()
 
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
 STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta",
-          "Capitel", "Capitel EN", "Capitel ES"]     # fichas: con piezas y con iniciales
+          "Capitel", "Capitel EN", "Capitel ES"]     # ficha con piezas y con iniciales
+TOKENS = ["Moneda", "Talla", "Escudo"] + [f"{n} {l}" for n in ("Casino", "Sello", "Torno", "Roseton") for l in ("EN", "ES")]
+STYLES += TOKENS                                     # estas salen de estilos/fichas.py
 # Paletas: relleno, tinta (contorno), casilla clara, casilla oscura, sombra de faceta (Cantera),
 # cuerpo de las negras (algo más claro que su contorno), y cada paso de sombra y de brillo del degradado
 _X = ["#00000006", "#FFFFFF0A", "#00000003", "#FFFFFF03"]
@@ -103,8 +106,9 @@ feature curs {{
 
 def build(style, board, color):
     name, _, variant = style.partition(" ")
-    S = getattr(importlib.import_module("estilos." + name.lower()), "SET" + ("_" + variant if variant else ""))
-    shadow = TOKENSHADOW if name == "Capitel" else None
+    if style in TOKENS: S = importlib.import_module("estilos.fichas").conjunto(style)
+    else: S = getattr(importlib.import_module("estilos." + name.lower()), "SET" + ("_" + variant if variant else ""))
+    shadow = TOKENSHADOW if name == "Capitel" or style in TOKENS else None
     family = "Marfil " + style + (" Tablero" if board else "") + (" Color" if color else "")
     ps = family.replace(" ", "")
     G, adv, cmap, layers = {}, {}, {}, {}
@@ -121,6 +125,22 @@ def build(style, board, color):
     if color: layers.update(light=[("light", LIGHT)], dark=[("dark", DARK)])
 
     sil = {n: S[n]["sil"] for n in ORDER}
+    extra = []                                       # colores propios del estilo, detrás de los de la paleta
+    def token(side):
+        """Capas del cuerpo de una ficha. Son las mismas para las seis figuras, así que se guardan una sola vez."""
+        s = S["king"]; b = s["sil"]; w = side == "w"
+        if "t"+side in layers: return layers["t"+side]
+        under = minus(b, stroked(b, 2*TUCK)) if w else s["body"]; out = []
+        def put(k, p, c): add(f"t{side}.{k}", p); out.append((f"t{side}.{k}", c))
+        if not w: put("sil", b, INK)
+        put("under", under, FILL if w else BODY)
+        for k, (p, c) in enumerate(s["tones"][side] if s["tones"] else ()):
+            if c not in extra: extra.append(c)
+            put(f"t{k}", p, 8+extra.index(c))
+        for k, p in enumerate(slices(under, b, "right" if w else "left")): put(f"v{k}", p, SOFTSHADOW if w else SOFTSHINE)
+        if w and s["shade"]: put("sh", inter(s["shade"], under), SHADOW)
+        add("t"+side, b); layers["t"+side] = out
+        return out
     for i, n in enumerate(ORDER): add("fill"+LETTER[n], sil[n], 1000, [0xE000+i])
     for i, g in enumerate(FIG):
         n = ORDER[i % 6]; ink = S[n]["white" if g[0] == "w" else "black"]
@@ -128,8 +148,14 @@ def build(style, board, color):
         if board: cps.append(ord(LETTER[n] if g[0] == "w" else LETTER[n].lower()))
         add(g, ink, 1000, cps)
         if color:
-            add(g+".ink", ink)
+            if style not in TOKENS: add(g+".ink", ink)
             add(g+".l", ink, 1000, [0xE020+i]); add(g+".d", ink, 1000, [0xE030+i])
+            if style in TOKENS:
+                add(g+".fig", ink if g[0] == "w" else S[n]["cream"])
+                layers[g] = top = token(g[0]) + [(g+".fig", INK if g[0] == "w" else FILL)]
+                layers[g+".l"] = [("light", LIGHT)] + top
+                layers[g+".d"] = [("dark", DARK)] + top
+                continue
             # Degradado: las blancas se oscurecen hacia la derecha; las negras se aclaran hacia la
             # izquierda, sin tocar el contorno, que queda como la parte más oscura de la pieza.
             # El relleno se mete bajo la tinta y no llega al borde exterior: si coincidieran, asomaría
@@ -200,12 +226,11 @@ def build(style, board, color):
     if fea: addOpenTypeFeaturesFromString(f, fea)
     if color:
         f["COLR"] = buildCOLR(layers, version=0)
-        f["CPAL"] = buildCPAL([[rgba(shadow if shadow and i == SHADOW else c) for i, c in enumerate(p)] for p in PALETTES])
+        f["CPAL"] = buildCPAL([[rgba(shadow if shadow and i == SHADOW else c) for i, c in enumerate(p)] + [rgba(c) for c in extra] for p in PALETTES])
     for d in ("ttf", "woff2"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
     p = os.path.join(OUT, "ttf", f"{ps}-Regular.ttf"); f.save(p)
     w = TTFont(p); w.flavor = "woff2"; w.save(os.path.join(OUT, "woff2", f"{ps}-Regular.woff2"))
     print(family, len(order), "glifos", os.path.getsize(p), "bytes")
 
-for s in STYLES:
-    for b in (0, 1):
-        for c in (0, 1): build(s, b, c)
+if __name__ == "__main__":
+    with multiprocessing.Pool() as pool: pool.starmap(build, [(s, b, c) for s in STYLES for b in (0, 1) for c in (0, 1)], 1)

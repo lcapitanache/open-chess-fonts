@@ -106,5 +106,6 @@ def compose(parts, cuts=(), solid=(), bcuts=(), wcuts=(), marks=(), shade=None, 
     for c in bcuts: bl = minus(bl, c)
     body = inner(bl)                # se calcula antes de los adornos, que no llevan borde propio
     for c in (*cuts, *marks): bl, body = minus(bl, c), minus(body, c)
+    abierta = bl                    # sin el filo que cierra los cortes en el perfil: la usan las fichas
     bl = union(bl, minus(sil, opened(minus(minus(sil, bl), stroked(sil, 2*RIMW)), THIN)))
-    return dict(white=wh, black=bl, body=body, sil=sil, shade=inter(sil, shade) if shade else None)
+    return dict(white=wh, black=bl, open=abierta, tips=union(*fused) if fused else None, body=body, sil=sil, shade=inter(sil, shade) if shade else None)
