@@ -152,3 +152,10 @@ def puntos(ps, n=20):
             u = k/n; c = ((1-u)**3, 3*u*(1-u)**2, 3*u*u*(1-u), u**3)
             o.append(tuple(sum(w*p[i] for w, p in zip(c, t)) for i in (0, 1)))
     return o
+def agranda(y0, y1, kx, ky):
+    """Amplía una cabeza: lo que estaba a la altura y0 pasa a y1. Devuelve la función para formas y la de líneas, que conservan su grosor."""
+    t = dict(a=kx, d=ky, x=500*(1-kx), y=y1-y0*ky)
+    def linea(d, w, round=False):
+        r = pathops.Path(); P(d).draw(TransformPen(r.getPen(), (kx, 0, 0, ky, t["x"], t["y"])))
+        return stroked(r, w, pathops.LineCap.ROUND_CAP if round else pathops.LineCap.BUTT_CAP)
+    return lambda p: move(p, **t), linea

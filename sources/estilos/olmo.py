@@ -1,9 +1,9 @@
 """Olmo: juego de torneo clásico, con el caballo de crin dentada, la cruz patada y el alfil de corte abierto."""
 from geometria import *
-from estilos.ebano import LW, LB, blanca, cross, pill, rule, soft
+from estilos.ebano import LW, LB, cross, rule, soft
 from estilos.boj import trazo, oval
 from estilos.adria import final
-from estilos.arce import T0, base, torneada
+from estilos.arce import T0, limpia, FILO, domo, peana, torneada
 from estilos.perspectiva import perspectiva
 
 # --- Caballo: calcado de la foto, en sus coordenadas (y hacia abajo); en la foto mira a la derecha ---
@@ -36,33 +36,37 @@ def knight():
                 T([(1709,450),(1716,458),(1728,464)], .9, .8, .4) if neg else T([(1706,447),(1714,457),(1727,464)], 1, .9, .4),                                   # oreja
                 T([(1719,520),(1715,560),(1719,610),(1732,655),(1747,695),(1746,738)], .4, .9, 1, 1, .4),   # cuello
                 T([(1790,604),(1822,640),(1846,682),(1852,726)], .4, .9, 1, .4)]
-    r = blanca([*base(312, 200), s], wcuts=lines(LW))
+    r = limpia([peana(312), domo(312, 200), s], lines(LW))
     return final(r, union(inter(union(*lines(LB)), inset(r["sil"], 13)), rule(T0+4, 190), rule(71, 242)))
 
-# --- Las demás ---
-CONO = sym("M499 430L590 430L672 598C676 612 668 620 654 624C610 640 560 648 499 648Z")
-CORONA = sym("M499 430L590 430C598 496 626 552 680 612C690 626 684 646 666 648C646 646 630 630 618 604C608 610 600 622 594 640C572 634 556 616 546 596C530 604 510 618 500 636L499 636Z")
-ONDA = "M402 618C424 616 440 600 454 582C474 588 490 602 500 618C510 602 526 588 546 582C560 600 576 616 598 618"
-MITRA = minus(soft(sym("M499 404L588 404C596 452 644 498 644 560C644 626 574 664 534 716L499 716Z"), 4), P("M562 740L526 740L478 530L508 523Z"))
-ALMENAS = union(rect(390, 690, 430, 900), rect(570, 690, 610, 900))
-FALDA = sym("M499 440L556 440L634 396C640 386 634 374 622 370L596 352L499 352Z")
-def rey(c): return torneada([c, CONO], 322, 222, (104, 350), collar=(182, 376, 140), rules=[(604, 120)])
+# --- Las demás: cabeza grande sobre cuello corto ---
+CONO = agranda(430, 316, 1.28, 1.09)[0](sym("M499 430L590 430L672 598C676 612 668 620 654 624C610 640 560 648 499 648Z"))
+crece, linea = agranda(430, 316, 1.25, 1.22)
+CORONA = sym("M499 316L612 316C622 398 660 462 726 512C756 536 742 592 700 588C674 585 656 570 642 546C634 556 626 564 617 572C590 564 570 544 557 518C537 528 513 545 500 567L499 567Z")
+ONDA = linea("M402 618C424 616 440 600 454 582C474 588 490 602 500 618C510 602 526 588 546 582C560 600 576 616 598 618", LB, True)
+MITRA = agranda(404, 316, 1.3, 1.165)[0](minus(soft(sym("M499 404L588 404C596 452 644 498 644 560C644 626 574 664 520 722L499 722Z"), 4), P("M562 740L526 740L478 530L508 523Z")))
+ALMENAS = union(rect(372, 676, 420, 900), rect(580, 676, 628, 900))
+FALDA = soft(sym("M499 414L566 414C590 394 622 382 650 374C668 368 668 344 650 336C630 328 616 320 606 308L499 308Z"), 4)
+def rey(c): return torneada([c, CONO], 322, (136, 78, 262), collar=(204, 286), rules=[(501, 156)])
+def cruz(*c): return move(cross(*c), d=1.1, y=834-902*1.1)
+def peon(r): return torneada([circle(500, 372+r, r)], 262, (100, 56, 322), union_pie=FALDA, black=[FILO])
 SET = {
- "king": rey(move(cross(46, 124, 64, 74), y=-68)),
- "queen": torneada([circle(500, 756, 46), oval(500, 640, 92, 84), soft(CORONA, 3)], 322, 220, (102, 346), collar=(178, 370, 138), black=[line(ONDA, LB, True)]),
- "bishop": torneada([MITRA, circle(500, 744, 46)], 304, 188, (86, 318), collar=(156, 342, 120)),
+ "king": rey(cruz(48, 130, 66, 70)),
+ "queen": torneada([oval(500, 570, 116, 120), soft(CORONA, 3), circle(500, 720, 59)], 322, (134, 76, 262), collar=(200, 286), black=[ONDA]),
+ "bishop": torneada([MITRA, circle(500, 722, 61)], 304, (124, 70, 262), collar=(176, 286)),
  "knight": knight(),
- "rook": torneada([sym("M499 500L640 500L652 540L668 548L668 584L499 584Z"), soft(minus(rect(318, 576, 682, 750), ALMENAS), 6)], 316, 214, (136, 512), rules=[(574, 150), (491, 100)]),
- "pawn": torneada([circle(500, 560, 130), soft(FALDA, 4)], 262, 170, (72, 364), rules=[(446, 40), (342, 44)]),
+ "rook": torneada([sym("M499 446L650 446L670 490L696 502L696 540L499 540Z"), soft(minus(rect(266, 532, 734, 762), ALMENAS), 6)], 322, (172, 116, 458), rules=[(530, 166), (437, 88)]),
+ "pawn": peon(160),
 }
 # la cruz maciza se ve más pesada que la hueca: la del rey negro va más fina
-b = rey(move(cross(34, 114, 55, 62), y=-68)); SET["king"].update({k: b[k] for k in ("black", "open", "body")}, bsil=b["sil"])
+b = peon(152); SET["pawn"].update({k: b[k] for k in ("black", "open", "body")}, bsil=b["sil"])
+b = rey(cruz(36, 120, 57, 58)); SET["king"].update({k: b[k] for k in ("black", "open", "body")}, bsil=b["sil"])
 PERFIL = {
- "king": (((150, 320), (200, 236), (376, 182), (440, 140), (610, 174)), ((0, 1), (600, 1), (640, 0))),
- "queen": (((150, 320), (200, 232), (370, 178), (436, 138), (600, 176)), ((560, 1), (620, 0))),
- "bishop": (((150, 300), (200, 200), (342, 156), (400, 120)), ((430, 1), (520, 0))),
+ "king": (((150, 320), (200, 236), (262, 216), (600, 230)), ((0, 1), (580, 1), (640, 0))),
+ "queen": (((150, 320), (200, 232), (262, 212), (560, 230)), ((440, 1), (540, 0))),
+ "bishop": (((150, 300), (200, 214), (262, 186), (440, 180)), ((300, 1), (400, 0))),
  "knight": (((150, 310), (200, 230)), ((205, 1), (290, 0))),
- "rook": (((150, 314), (200, 220), (480, 146), (570, 176)), ((570, 1), (750, .4))),
- "pawn": (((150, 260), (200, 180), (360, 126)), ((420, 1), (470, 0))),
+ "rook": (((150, 314), (200, 224), (450, 160), (530, 226)), ((530, 1), (762, .35))),
+ "pawn": (((150, 260), (200, 180), (330, 140)), ((380, 1), (430, 0))),
 }
 SET = perspectiva(SET, PERFIL)
