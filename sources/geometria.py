@@ -109,3 +109,10 @@ def compose(parts, cuts=(), solid=(), bcuts=(), wcuts=(), marks=(), shade=None, 
     abierta = bl                    # sin el filo que cierra los cortes en el perfil: la usan las fichas
     bl = union(bl, minus(sil, opened(minus(minus(sil, bl), stroked(sil, 2*RIMW)), THIN)))
     return dict(white=wh, black=bl, open=abierta, tips=union(*fused) if fused else None, body=body, sil=sil, shade=inter(sil, shade) if shade else None)
+
+def inset(p, d): return minus(p, stroked(p, 2*d))
+def clara(sym, k=.962, e=3.2):
+    """Irradiación: una figura clara sobre fondo oscuro parece mayor. En las fichas negras se reduce un poco
+    y se recorta parejo su borde, lo que también ensancha los cortes interiores."""
+    x0, y0, x1, y1 = sym.bounds
+    return inset(move(sym, a=k, d=k, x=(x0+x1)/2*(1-k), y=(y0+y1)/2*(1-k)), e)

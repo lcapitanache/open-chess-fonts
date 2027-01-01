@@ -11,7 +11,6 @@ R, EDGE_W = 436, 24
 def poly(*pts): return P("M"+"L".join(f"{x:.2f} {y:.2f}" for x, y in pts)+"Z")
 def around(n, f, off=0): return union(*(f(off+360*k/n) for k in range(n)))
 def sector(r0, r1, a, da): return inter(minus(disc(r1), disc(r0)), poly((CX, CY), pol(r1*1.3, a-da), pol(r1*1.3, a+da)))
-def inset(p, d): return minus(p, stroked(p, 2*d))
 def soft(p, r):
     """Redondea las esquinas salientes."""
     q = inset(p, r); return union(q, stroked(q, 2*r, join=pathops.LineJoin.ROUND_JOIN))
@@ -115,7 +114,7 @@ def sello():
     b = union(disc(390), around(18, lambda a: circle(*pol(374, a), 67)))
     return b, union(groove(324, 14), around(18, lambda a: circle(*pol(378, a), 15))), minus(inset(b, 10), disc(324)), None
 def torno():
-    return disc(R), union(around(60, lambda a: sector(384, 413, a, 1.45)), groove(378, 13), groove(340, 10)), minus(disc(378), disc(340)), None
+    return disc(R), groove(364, 24), minus(disc(424), disc(364)), None      # un solo aro: las estrías finas se empastan en pequeño
 def roseton():
     def petal(a):
         r, c, tip, b = 29, 371, 300, 74      # gota de lados cóncavos, con la punta hacia el centro
@@ -126,21 +125,16 @@ def roseton():
     return disc(R), union(around(14, petal), around(14, lambda a: circle(*pol(390, a), 11), 180/14), groove(288, 14)), minus(disc(424), disc(288)), None
 
 def letras(H, w, h, **k):
-    r = k.pop("round", 0)
+    r, z = k.pop("round", 0), k.pop("zoom", 1)
     def f(c):
-        g = letter(c, H, w, h, **k); return place(soft(g, r) if r else g, c, H)
+        g = letter(c, H, w, h, **k); g = place(soft(g, r) if r else g, c, H)
+        return move(g, a=z, d=z, x=CX*(1-z), y=CY*(1-z))
     return f
 
 PIEZAS = {"Moneda": (moneda, "gambito", .57, CY), "Talla": (talla, "cantera", .645, CY), "Escudo": (escudo, "escaque", .56, CY+44)}
 LETRAS = {"Casino": (casino, letras(350, 92, 76)), "Sello": (sello, letras(330, 78, 46, slab=40)),
-          "Torno": (torno, letras(360, 104, 82, round=12)), "Roseton": (roseton, letras(330, 62, 52))}
+          "Torno": (torno, letras(360, 104, 82, round=12, zoom=1.05)), "Roseton": (roseton, letras(330, 62, 52))}
 INICIALES = {"EN": "KQRBNP", "ES": "RDTACP"}
-
-def clara(sym, k=.962, e=3.2):
-    """Irradiación: una figura clara sobre fondo oscuro parece mayor. En las fichas negras se reduce un poco
-    y se recorta parejo su borde, lo que también ensancha los cortes interiores."""
-    x0, y0, x1, y1 = sym.bounds
-    return inset(move(sym, a=k, d=k, x=(x0+x1)/2*(1-k), y=(y0+y1)/2*(1-k)), e)
 
 def conjunto(style):
     name, _, lang = style.partition(" ")

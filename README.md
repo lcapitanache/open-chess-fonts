@@ -31,7 +31,7 @@ Open `demo.html` in a browser to try them with your own positions.
 | **Capitel EN**, **Capitel ES** | Initials | Ornate letters, same rim as Capitel |
 | **Casino EN**, **Casino ES** | Initials | Bold letters on a poker chip |
 | **Sello EN**, **Sello ES** | Initials | Slab-serif letters on a wax seal |
-| **Torno EN**, **Torno ES** | Initials | Heavy letters on a milled rim |
+| **Torno EN**, **Torno ES** | Initials | Heavy letters inside a bold ring |
 | **Roseton EN**, **Roseton ES** | Initials | Light letters ringed by petals |
 
 EN uses the English initials (K Q R B N P) and ES the Spanish ones (R D T A C P). All are typed the same way: the FEN always uses the English letters, and the font changes only the drawing.
@@ -158,7 +158,7 @@ Abre `demo.html` en el navegador para probarlas con tus posiciones.
 | **Capitel EN**, **Capitel ES** | Iniciales | Letra ornamental, con el mismo canto de Capitel |
 | **Casino EN**, **Casino ES** | Iniciales | Letra gruesa en una ficha de juego |
 | **Sello EN**, **Sello ES** | Iniciales | Letra con remates en un sello de lacre |
-| **Torno EN**, **Torno ES** | Iniciales | Letra maciza con canto estriado |
+| **Torno EN**, **Torno ES** | Iniciales | Letra maciza dentro de un aro grueso |
 | **Roseton EN**, **Roseton ES** | Iniciales | Letra ligera rodeada de pétalos |
 
 EN lleva las iniciales en inglés (K Q R B N P) y ES en español (R D T A C P). Todas se escriben igual: el FEN usa siempre las letras inglesas y la fuente solo cambia el dibujo. «Roseton» va sin tilde en el nombre de la fuente, por compatibilidad.

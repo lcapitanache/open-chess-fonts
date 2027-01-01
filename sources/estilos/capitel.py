@@ -78,16 +78,17 @@ def letra(c, s=1):
 
 # ---------- fichas ----------
 def pieza(n, s=.56):
-    p = voluta.SET[n]["black"]; x0, y0, x1, y1 = p.bounds
+    p = voluta.SET[n]["open"]; x0, y0, x1, y1 = p.bounds
     if n == "pawn": s *= 1.12
     return move(p, a=s, d=s, x=CX-s*((x0+x1)/2 if n == "knight" else 500), y=CY-s*(y0+y1)/2)
 BODY, EDGE_LINE = disc(R), union(wave(337, 52, 14, 14), groove(333, 14))
 RIM, FIELD, BAND = ring(BODY, 24), inner(BODY), minus(disc(424), disc(333))
-def ficha(sym):
-    """La misma figura va en tinta sobre la ficha blanca y calada en la negra."""
-    marks = union(EDGE_LINE, sym)
-    return dict(white=union(RIM, marks), black=minus(BODY, marks), body=minus(FIELD, marks), sil=BODY, shade=BAND)
+def ficha(sym, light=None):
+    """La figura va en tinta sobre la ficha blanca y calada en la negra (light, si allí es distinta)."""
+    marks = union(EDGE_LINE, light or sym)
+    return dict(white=union(RIM, EDGE_LINE, sym), black=minus(BODY, marks), body=minus(FIELD, marks), sil=BODY, shade=BAND)
 
-SET = {n: ficha(pieza(n)) for n in NAMES}
+# El recorte es mínimo para no empastar las volutas del rey y la dama; compensa la escala.
+SET = {n: ficha(pieza(n), clara(pieza(n), .95, .8)) for n in NAMES}
 SET_EN = {n: ficha(letra(c, 1.14)) for n, c in zip(NAMES, "KQRBNP")}
 SET_ES = {n: ficha(letra(c, 1.14)) for n, c in zip(NAMES, "RDTACP")}

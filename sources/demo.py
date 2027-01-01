@@ -26,7 +26,7 @@ T = {
   "Talla": "The Cantera pieces on an octagonal cut stone.",
   "Escudo": "The Escaque pieces on a shield.",
   "Capitel2": "Ornate letters with scroll ends.", "Casino": "Bold letters on a poker chip.",
-  "Sello": "Slab-serif letters on a wax seal.", "Torno": "Heavy letters on a milled rim.",
+  "Sello": "Slab-serif letters on a wax seal.", "Torno": "Heavy letters inside a bold ring.",
   "Roseton": "Light letters ringed by petals.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
@@ -46,7 +46,7 @@ T = {
   "Talla": "Las piezas de Cantera en una piedra tallada octogonal.",
   "Escudo": "Las piezas de Escaque en un escudo.",
   "Capitel2": "Letra ornamental con remates en voluta.", "Casino": "Letra gruesa en una ficha de juego.",
-  "Sello": "Letra con remates en un sello de lacre.", "Torno": "Letra maciza con canto estriado.",
+  "Sello": "Letra con remates en un sello de lacre.", "Torno": "Letra maciza dentro de un aro grueso.",
   "Roseton": "Letra ligera rodeada de pétalos.",
   "credit": "Creada por Luis Capitanache con Claude. Licencia SIL Open Font License 1.1."}}
 E = T["en"]
