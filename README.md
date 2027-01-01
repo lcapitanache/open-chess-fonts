@@ -4,7 +4,7 @@
 
 ## English
 
-Five original, free chess typefaces and eight token designs. Use them for notation (2.♘f3 ♞c6), to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Five original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
@@ -40,7 +40,7 @@ Each style comes in four families:
 
 | Family (example) | Contents |
 |---|---|
-| `Marfil Gambito` | Single pieces in Unicode (♔–♟), in the text color. It has no letters or digits: list it before your own font. |
+| `Marfil Gambito` | Single pieces in Unicode (U+2654–265F), in the text color. It has no letters or digits: list it before your own font. |
 | `Marfil Gambito Color` | The same pieces with a fill, for any background |
 | `Marfil Gambito Tablero` | A diagram from a FEN, with hatched dark squares |
 | `Marfil Gambito Tablero Color` | A diagram from a FEN, in color, with four palettes |
@@ -91,7 +91,7 @@ The automatic board needs the `ccmp`, `calt` and `curs` features. If your progra
 
 | Code | Contents |
 |---|---|
-| U+2654–265F | ♔♕♖♗♘♙♚♛♜♝♞♟ |
+| U+2654–265F | <img src="piezas.svg" width="432" alt="King, queen, rook, bishop, knight and pawn: white, then black"> |
 | U+E000–E005 | Solid silhouette of king, queen, rook, bishop, knight and pawn (in the tokens, the outline of the token) |
 | U+E010, U+E011 | Empty light square, empty dark square |
 | U+E020–E02B | The 12 pieces on a light square, in Unicode order |
@@ -117,7 +117,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/geometria.py` | Shared drawing tools |
 | `sources/build.py` | Builds the fonts |
 | `sources/demo.py` | Builds `demo.html` (English and Spanish) |
-| `sources/muestra.py` | Builds `muestra.pdf` and `portada.png`; needs Chromium and `pdftoppm` |
+| `sources/muestra.py` | Builds `muestra.pdf`, `portada.png` and `piezas.svg`; needs Chromium and `pdftoppm` |
 | `sources/test_fen.py` | Checks the boards |
 
 To add a style, create `sources/estilos/name.py` with a `SET` dictionary and add the name to `STYLES` in `build.py`.
@@ -134,7 +134,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Cinco tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación (2.♘f3 ♞c6), para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Cinco tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
 
@@ -170,7 +170,7 @@ Cada estilo tiene cuatro familias:
 
 | Familia (ejemplo) | Contenido |
 |---|---|
-| `Marfil Gambito` | Piezas sueltas en Unicode (♔–♟), del color del texto. No contiene letras ni cifras: ponla delante de tu fuente. |
+| `Marfil Gambito` | Piezas sueltas en Unicode (U+2654–265F), del color del texto. No contiene letras ni cifras: ponla delante de tu fuente. |
 | `Marfil Gambito Color` | Lo mismo con relleno, para cualquier fondo |
 | `Marfil Gambito Tablero` | Diagrama a partir de un FEN, con las casillas oscuras rayadas |
 | `Marfil Gambito Tablero Color` | Diagrama a partir de un FEN, en color y con cuatro paletas |
@@ -221,7 +221,7 @@ El tablero automático necesita las funciones `ccmp`, `calt` y `curs`. Si tu pro
 
 | Código | Contenido |
 |---|---|
-| U+2654–265F | ♔♕♖♗♘♙♚♛♜♝♞♟ |
+| U+2654–265F | <img src="piezas.svg" width="432" alt="Rey, dama, torre, alfil, caballo y peón: blancas y después negras"> |
 | U+E000–E005 | Silueta maciza de rey, dama, torre, alfil, caballo y peón (en las fichas, el contorno de la ficha) |
 | U+E010, U+E011 | Casilla vacía clara, oscura |
 | U+E020–E02B | Las 12 piezas sobre casilla clara, en el orden Unicode |
@@ -247,7 +247,7 @@ cd sources && python3 build.py && python3 demo.py && python3 test_fen.py
 | `sources/geometria.py` | Herramientas de dibujo comunes |
 | `sources/build.py` | Genera las fuentes |
 | `sources/demo.py` | Genera `demo.html` (inglés y español) |
-| `sources/muestra.py` | Genera `muestra.pdf` y `portada.png`; requiere Chromium y `pdftoppm` |
+| `sources/muestra.py` | Genera `muestra.pdf`, `portada.png` y `piezas.svg`; requiere Chromium y `pdftoppm` |
 | `sources/test_fen.py` | Comprueba los tableros |
 
 Para añadir un estilo, crea `sources/estilos/nombre.py` con un diccionario `SET` y añade el nombre a `STYLES` en `build.py`.

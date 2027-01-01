@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Genera ../muestra.pdf, vectorial y bilingüe, y ../portada.png, su primera página. Ejecutar después de build.py.
+"""Genera ../muestra.pdf, vectorial y bilingüe, ../portada.png, su primera página,
+y ../piezas.svg, las 12 piezas para el README (GitHub no usa fuentes propias). Ejecutar después de build.py.
 
 Requiere Chromium (variable CHROMIUM) y pdftoppm."""
 import os, pathlib, subprocess, tempfile
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
 from demo import P, F, I, S, T, W, B, name
 R = pathlib.Path(__file__).resolve().parent.parent
 E, N = T["en"], T["es"]
@@ -52,3 +55,10 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run([os.environ.get("CHROMIUM", "chromium"), "--headless", "--no-sandbox", "--allow-file-access-from-files", "--no-pdf-header-footer", "--disable-pdf-tagging",
                     f"--print-to-pdf={R/'muestra.pdf'}", h.as_uri()], check=True, stderr=subprocess.DEVNULL)
 subprocess.run(["pdftoppm", "-f", "1", "-singlefile", "-scale-to-x", "1000", "-scale-to-y", "-1", "-png", R/"muestra.pdf", R/"portada"], check=True, stderr=subprocess.DEVNULL)
+
+f = TTFont(R/"fonts/ttf/MarfilVolutaTablero-Regular.ttf"); G, C = f.getGlyphSet(), f.getBestCmap()
+def tile(i):
+    p = SVGPathPen(G, lambda v: str(round(v))); G[C[(0xE030 if i % 2 else 0xE020) + i]].draw(p)
+    return f'<path transform="translate({4000*i} 3640) scale(1 -1)" d="{p.getCommands()}"/>'
+(R/"piezas.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 48220 4220"><path fill="#fff" stroke="#000" stroke-width="110" d="M-55-55H48055V4055H-55Z"/>'
+                            + "".join(map(tile, range(12))) + "</svg>\n")
