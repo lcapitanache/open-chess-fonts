@@ -4,7 +4,7 @@
 
 ## English
 
-Twelve original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Thirteen original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
@@ -26,8 +26,9 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | **Corcel** | On-screen boards and diagrams | Large heads with turned rims on short bodies, and a knight with a bristling mane. *Corcel* is Spanish for steed |
 | **Brida** | On-screen boards and diagrams | Ringed bases, a queen with a scalloped rim, a king topped by a leaf between two balls, and a bridled knight. *Brida* is Spanish for bridle |
 | **Sillar** | On-screen boards and diagrams | Drum bases, a rook built of stone blocks, a queen with a notched crown, a king with a plain flared cup instead of a cross, and a long-muzzled knight. *Sillar* is Spanish for ashlar |
+| **Penacho** | On-screen boards and diagrams | Thin-edged discs on the collars and bases, a conical king, a queen with a scalloped crown, and a knight with its head tucked in and a feathered mane. *Penacho* is Spanish for plume |
 
-From Ébano to Sillar, the bishops stand on two ribbons instead of a base, tied differently in each style.
+From Ébano to Penacho, the bishops stand on two ribbons instead of a base, tied differently in each style.
 
 **Tokens.** Flat pieces, like checkers, best on boards and at large sizes:
 
@@ -144,7 +145,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Doce tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Trece tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
 
@@ -166,8 +167,9 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | **Corcel** | Tableros de pantalla y diagramas | Cabezas grandes de reborde torneado sobre cuerpos cortos, y un caballo de crin erizada |
 | **Brida** | Tableros de pantalla y diagramas | Bases anilladas, una dama de borde ondulado, un rey rematado por una hoja entre dos bolas y un caballo embridado |
 | **Sillar** | Tableros de pantalla y diagramas | Bases en tambor, una torre de bloques de piedra, una dama de corona dentada, un rey de copa lisa, sin cruz, y un caballo de hocico largo |
+| **Penacho** | Tableros de pantalla y diagramas | Discos de canto afilado en cuellos y bases, un rey en cono, una dama de corona ondulada y un caballo de cabeza recogida con la crin en plumas |
 
-De Ébano a Sillar, los alfiles se apoyan en dos listones en lugar de una base, con un arreglo distinto en cada estilo.
+De Ébano a Penacho, los alfiles se apoyan en dos listones en lugar de una base, con un arreglo distinto en cada estilo.
 
 **Fichas.** Piezas planas, como las de damas. Lucen mejor en tableros y a buen tamaño:
 
