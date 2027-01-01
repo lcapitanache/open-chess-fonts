@@ -2,7 +2,7 @@
 """Genera ../demo.html, bilingüe y con las fuentes incrustadas. Ejecutar después de build.py."""
 import base64, json, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "")
-P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel"]               # piezas
+P = ["Escaque", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Corcel"]               # piezas
 F = ["Capitel", "Moneda", "Talla", "Escudo"]                               # fichas con pieza
 I = ["Capitel", "Casino", "Sello", "Torno", "Roseton"]                     # fichas con inicial, EN y ES
 S = P + F + [n + l for n in I for l in ("EN", "ES")]
@@ -10,12 +10,10 @@ def name(s):
     s = s.replace("Roseton", "Rosetón").replace("Ebano", "Ébano"); return s[:-2] + " " + s[-2:] if s[-2:] in ("EN", "ES") else s
 T = {
  "en": {
-  "intro": "Twelve free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
+  "intro": "Ten free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
   "fen": "Position (FEN)", "style": "Style", "palette": "Palette",
   "p0": "Wood", "p1": "Green", "p2": "Blue", "p3": "Gray",
   "Escaque": "General use and interfaces. Geometric, with a diamond motif.",
-  "Gambito": "Books and printed diagrams. Classic, with engraved detail.",
-  "Relieve": "On-screen boards. Turned pieces with volume.",
   "Cantera": "Titles, posters and logos. Straight lines and facets only.",
   "Voluta": "Title pages, books and boards. Fluted shafts and long curves.",
   "Ebano": "On-screen boards and diagrams. Clean turned pieces; the detail is in the knight.",
@@ -29,7 +27,7 @@ T = {
   "tokensp": "Flat pieces, like checkers, with the figures of each style.",
   "initialsp": "Each design comes in two versions: English initials (EN) and Spanish initials (ES).",
   "Capitel": "The Voluta pieces, ringed by linked scrolls.",
-  "Moneda": "The Gambito pieces on a coin with a beaded rim.",
+  "Moneda": "Classic book pieces on a coin with a beaded rim.",
   "Talla": "The Cantera pieces on an octagonal cut stone.",
   "Escudo": "The Escaque pieces on a shield.",
   "Capitel2": "Ornate letters with scroll ends.", "Casino": "Bold letters on a poker chip.",
@@ -37,12 +35,10 @@ T = {
   "Roseton": "Light letters ringed by petals.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
-  "intro": "Doce tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
+  "intro": "Diez tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
   "fen": "Posición (FEN)", "style": "Estilo", "palette": "Paleta",
   "p0": "Madera", "p1": "Verde", "p2": "Azul", "p3": "Gris",
   "Escaque": "Uso general e interfaces. Geométrica, con el rombo como motivo.",
-  "Gambito": "Libros y diagramas impresos. Clásica, con detalle de grabado.",
-  "Relieve": "Tableros de pantalla. Piezas torneadas con volumen.",
   "Cantera": "Títulos, carteles y logotipos. Solo líneas rectas y facetas.",
   "Voluta": "Portadas, libros y tableros. Fustes con estrías y curvas largas.",
   "Ebano": "Tableros de pantalla y diagramas. Piezas torneadas y limpias; el detalle está en el caballo.",
@@ -56,7 +52,7 @@ T = {
   "tokensp": "Piezas planas, como las de damas, con las figuras de cada estilo.",
   "initialsp": "Cada diseño tiene dos versiones: con iniciales en inglés (EN) y en español (ES).",
   "Capitel": "Las piezas de Voluta, con un canto de volutas enlazadas.",
-  "Moneda": "Las piezas de Gambito en una moneda con canto de perlas.",
+  "Moneda": "Piezas clásicas de libro en una moneda con canto de perlas.",
   "Talla": "Las piezas de Cantera en una piedra tallada octogonal.",
   "Escudo": "Las piezas de Escaque en un escudo.",
   "Capitel2": "Letra ornamental con remates en voluta.", "Casino": "Letra gruesa en una ficha de juego.",
@@ -78,7 +74,7 @@ sec = "".join(f'''<section><div><h3>{name(s)}</h3><p data-t="{s}">{E[s]}</p><p c
 sec += head("tokens") + "".join(f'''<section><div><h3>{s}</h3><p data-t="{s}">{E[s]}</p></div>{grid(s)}</section>''' for s in F)
 sec += head("initials") + "".join(f'''<section><div><h3>{name(s)}</h3><p data-t="{k}">{E[k]}</p></div><div class="two">{grid(s+"EN", " s")}{grid(s+"ES", " s")}</div></section>'''
                                   for s in I for k in [s+"2" if s == "Capitel" else s])
-def opts(l): return "".join(f'<option value="{s}"{" selected" if s=="Relieve" else ""}>{name(s)}' for s in l)
+def opts(l): return "".join(f'<option value="{s}"{" selected" if s=="Ebano" else ""}>{name(s)}' for s in l)
 open(R+'demo.html','w').write('''<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Marfil</title><style>
 '''+ff+'''*{box-sizing:border-box}body{margin:0;background:#fff;color:#1d1b1a;font:17px/1.5 system-ui,sans-serif}
 main{max-width:1160px;margin:auto;padding:48px 24px 72px}

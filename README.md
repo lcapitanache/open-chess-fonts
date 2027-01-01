@@ -4,7 +4,7 @@
 
 ## English
 
-Twelve original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
+Ten original, free chess typefaces and eight token designs. Use them for notation, to place pieces on your own board, or to draw complete diagrams: type a FEN and the font draws the position. *Marfil* is Spanish for ivory.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Cover of the sample: a board set in Voluta"></a>
 
@@ -15,8 +15,6 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | Style | Made for | Character |
 |---|---|---|
 | **Escaque** | General use and interfaces | Geometric, with a tilted board square (a diamond) as its motif |
-| **Gambito** | Books and printed diagrams | Classic, with engraved detail |
-| **Relieve** | On-screen boards | Turned, rounded pieces |
 | **Cantera** | Titles, posters and logos | Straight lines only; faceted in color |
 | **Voluta** | Title pages, books and boards | Straight fluted shafts and long curves, after the Ionic capital |
 | **Ebano** | On-screen boards and diagrams | Clean turned pieces, with the detail kept for the knight and its block-cut mane |
@@ -32,7 +30,7 @@ See the [sample of the collection (PDF)](muestra.pdf), or open `demo.html` in a 
 | Style | Figure | Character |
 |---|---|---|
 | **Capitel** | Voluta pieces | Ringed by linked scrolls |
-| **Moneda** | Gambito pieces | Coin with a beaded rim |
+| **Moneda** | Classic book pieces | Coin with a beaded rim |
 | **Talla** | Cantera pieces | Octagonal cut stone, beveled in color |
 | **Escudo** | Escaque pieces | Shield |
 | **Capitel EN**, **Capitel ES** | Initials | Ornate letters, same rim as Capitel |
@@ -47,10 +45,10 @@ Each style comes in four families:
 
 | Family (example) | Contents |
 |---|---|
-| `Marfil Gambito` | Single pieces in Unicode (U+2654–265F), in the text color. It has no letters or digits: list it before your own font. |
-| `Marfil Gambito Color` | The same pieces with a fill, for any background |
-| `Marfil Gambito Tablero` | A diagram from a FEN, with hatched dark squares |
-| `Marfil Gambito Tablero Color` | A diagram from a FEN, in color, with four palettes |
+| `Marfil Escaque` | Single pieces in Unicode (U+2654–265F), in the text color. It has no letters or digits: list it before your own font. |
+| `Marfil Escaque Color` | The same pieces with a fill, for any background |
+| `Marfil Escaque Tablero` | A diagram from a FEN, with hatched dark squares |
+| `Marfil Escaque Tablero Color` | A diagram from a FEN, in color, with four palettes |
 
 *Tablero* means board. `fonts/ttf` holds the files to install and `fonts/woff2` the ones for the web.
 
@@ -62,18 +60,18 @@ Each style comes in four families:
   src: url("fonts/woff2/MarfilEscaque-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Marfil Relieve Tablero Color";
-  src: url("fonts/woff2/MarfilRelieveTableroColor-Regular.woff2") format("woff2");
+  font-family: "Marfil Ebano Tablero Color";
+  src: url("fonts/woff2/MarfilEbanoTableroColor-Regular.woff2") format("woff2");
 }
 @font-palette-values --green {
-  font-family: "Marfil Relieve Tablero Color";
+  font-family: "Marfil Ebano Tablero Color";
   base-palette: 1;
 }
 
 .notation { font-family: "Marfil Escaque", sans-serif; }
 
 .board {
-  font-family: "Marfil Relieve Tablero Color";
+  font-family: "Marfil Ebano Tablero Color";
   font-size: 60px;        /* size of one square */
   line-height: normal;    /* the font already has the height of the board */
   letter-spacing: 0;
@@ -106,7 +104,7 @@ The automatic board needs the `ccmp`, `calt` and `curs` features. If your progra
 
 ### Compatibility
 
-Checked: HarfBuzz (2001 positions for each board font) and Chromium. The one-color board has been seen working on iOS. Not yet tested: Relieve in color on iOS, Firefox and word processors.
+Checked: HarfBuzz (2001 positions for each board font) and Chromium. The one-color board has been seen working on iOS. Not yet tested: color on iOS, Firefox and word processors.
 
 ### Building
 
@@ -142,7 +140,7 @@ The whole project, code included, is released under the [SIL Open Font License 1
 
 ## Español
 
-Doce tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
+Diez tipografías de ajedrez y ocho diseños de fichas, originales y libres. Sirven para la notación, para poner piezas sobre un tablero propio y para dibujar diagramas completos: escribes un FEN y la fuente dibuja la posición.
 
 <a href="muestra.pdf"><img src="portada.png" width="460" alt="Portada de la muestra: un tablero con Voluta"></a>
 
@@ -153,8 +151,6 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | Estilo | Pensado para | Carácter |
 |---|---|---|
 | **Escaque** | Uso general e interfaces | Geométrica, con el escaque girado (un rombo) como motivo |
-| **Gambito** | Libros y diagramas impresos | Clásica, con detalle de grabado |
-| **Relieve** | Tableros de pantalla | Piezas torneadas y redondeadas |
 | **Cantera** | Títulos, carteles y logotipos | Solo líneas rectas; en color, con facetas |
 | **Voluta** | Portadas, libros y tableros | Fustes rectos con estrías y curvas largas, a partir del capitel jónico |
 | **Ébano** | Tableros de pantalla y diagramas | Piezas torneadas y limpias; el detalle queda para el caballo y su crin en bloques |
@@ -170,7 +166,7 @@ Mira la [muestra de la colección (PDF)](muestra.pdf) o abre `demo.html` en el n
 | Estilo | Figura | Carácter |
 |---|---|---|
 | **Capitel** | Piezas de Voluta | Canto de volutas enlazadas |
-| **Moneda** | Piezas de Gambito | Moneda con canto de perlas |
+| **Moneda** | Piezas clásicas de libro | Moneda con canto de perlas |
 | **Talla** | Piezas de Cantera | Piedra tallada octogonal; en color, con bisel |
 | **Escudo** | Piezas de Escaque | Escudo |
 | **Capitel EN**, **Capitel ES** | Iniciales | Letra ornamental, con el mismo canto de Capitel |
@@ -185,10 +181,10 @@ Cada estilo tiene cuatro familias:
 
 | Familia (ejemplo) | Contenido |
 |---|---|
-| `Marfil Gambito` | Piezas sueltas en Unicode (U+2654–265F), del color del texto. No contiene letras ni cifras: ponla delante de tu fuente. |
-| `Marfil Gambito Color` | Lo mismo con relleno, para cualquier fondo |
-| `Marfil Gambito Tablero` | Diagrama a partir de un FEN, con las casillas oscuras rayadas |
-| `Marfil Gambito Tablero Color` | Diagrama a partir de un FEN, en color y con cuatro paletas |
+| `Marfil Escaque` | Piezas sueltas en Unicode (U+2654–265F), del color del texto. No contiene letras ni cifras: ponla delante de tu fuente. |
+| `Marfil Escaque Color` | Lo mismo con relleno, para cualquier fondo |
+| `Marfil Escaque Tablero` | Diagrama a partir de un FEN, con las casillas oscuras rayadas |
+| `Marfil Escaque Tablero Color` | Diagrama a partir de un FEN, en color y con cuatro paletas |
 
 En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
 
@@ -200,18 +196,18 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
   src: url("fonts/woff2/MarfilEscaque-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Marfil Relieve Tablero Color";
-  src: url("fonts/woff2/MarfilRelieveTableroColor-Regular.woff2") format("woff2");
+  font-family: "Marfil Ebano Tablero Color";
+  src: url("fonts/woff2/MarfilEbanoTableroColor-Regular.woff2") format("woff2");
 }
 @font-palette-values --verde {
-  font-family: "Marfil Relieve Tablero Color";
+  font-family: "Marfil Ebano Tablero Color";
   base-palette: 1;
 }
 
 .notacion { font-family: "Marfil Escaque", sans-serif; }
 
 .tablero {
-  font-family: "Marfil Relieve Tablero Color";
+  font-family: "Marfil Ebano Tablero Color";
   font-size: 60px;        /* tamaño de una casilla */
   line-height: normal;    /* la altura del tablero ya está en la fuente */
   letter-spacing: 0;
@@ -244,7 +240,7 @@ El tablero automático necesita las funciones `ccmp`, `calt` y `curs`. Si tu pro
 
 ### Compatibilidad
 
-Comprobado: HarfBuzz (2001 posiciones por cada fuente de tablero) y Chromium. En iOS se ha visto funcionar el tablero en un color. Pendiente de probar: el color de Relieve en iOS, Firefox y procesadores de texto.
+Comprobado: HarfBuzz (2001 posiciones por cada fuente de tablero) y Chromium. En iOS se ha visto funcionar el tablero en un color. Pendiente de probar: el color en iOS, Firefox y procesadores de texto.
 
 ### Compilar
 

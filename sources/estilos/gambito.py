@@ -1,4 +1,4 @@
-"""Gambito: clásica de libro, curvas de torno y detalle de grabado. Diagramas impresos."""
+"""Piezas clásicas de libro, con curvas de torno y detalle de grabado. No se publican como fuente: son las de la ficha Moneda."""
 from geometria import *
 
 W = 33                       # contorno de las blancas
