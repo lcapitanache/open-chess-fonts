@@ -12,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.820"
+VERSION = "1.830"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))

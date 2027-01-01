@@ -116,3 +116,31 @@ def clara(sym, k=.962, e=3.2):
     y se recorta parejo su borde, lo que también ensancha los cortes interiores."""
     x0, y0, x1, y1 = sym.bounds
     return inset(move(sym, a=k, d=k, x=(x0+x1)/2*(1-k), y=(y0+y1)/2*(1-k)), e)
+
+
+# --- Calco: curvas que pasan por puntos tomados de un modelo ---------------------------------------------------
+def _tramos(ps):
+    """Tramos de Bézier que pasan por los puntos; un punto con tercer valor es esquina."""
+    def tangente(i):
+        if len(ps[i]) > 2 or i in (0, len(ps)-1): return None
+        x, y = ps[i+1][0]-ps[i-1][0], ps[i+1][1]-ps[i-1][1]; h = math.hypot(x, y)
+        return x/h, y/h
+    for i in range(len(ps)-1):
+        a, b = ps[i][:2], ps[i+1][:2]; L = math.dist(a, b)/3; s, t = tangente(i), tangente(i+1)
+        c = (a[0]+s[0]*L, a[1]+s[1]*L) if s else None
+        e = (b[0]-t[0]*L, b[1]-t[1]*L) if t else None
+        c = c or tuple((2*u+v)/3 for u, v in zip(a, e or b))
+        e = e or tuple((2*u+v)/3 for u, v in zip(b, c))
+        yield a, c, e, b
+def curva(ps):
+    """El calco, como trazo SVG."""
+    return f"M{ps[0][0]:.1f} {ps[0][1]:.1f}" + "".join(
+        "C" + " ".join(f"{x:.1f} {y:.1f}" for x, y in t[1:]) for t in _tramos(ps))
+def puntos(ps, n=20):
+    """El calco, como lista densa de puntos."""
+    o = [tuple(ps[0][:2])]
+    for t in _tramos(ps):
+        for k in range(1, n+1):
+            u = k/n; c = ((1-u)**3, 3*u*(1-u)**2, 3*u*u*(1-u), u**3)
+            o.append(tuple(sum(w*p[i] for w, p in zip(c, t)) for i in (0, 1)))
+    return o
