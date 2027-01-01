@@ -12,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.920"
+VERSION = "1.930"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -20,7 +20,7 @@ FIG = [f"w{LETTER[n]}" for n in ORDER] + [f"b{LETTER[n]}" for n in ORDER]
 DIGITS = "one two three four five six seven eight".split()
 
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
-STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo",
+STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria", "Arce", "Olmo", "Tejo", "Viena",
           "Capitel", "Capitel EN", "Capitel ES"]     # ficha con piezas y con iniciales
 TOKENS = ["Moneda", "Talla", "Escudo"] + [f"{n} {l}" for n in ("Casino", "Sello", "Torno", "Roseton") for l in ("EN", "ES")]
 STYLES += TOKENS                                     # estas salen de estilos/fichas.py
