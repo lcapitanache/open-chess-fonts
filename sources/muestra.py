@@ -22,7 +22,8 @@ FENS = dict(
  Olmo="rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R",
  Tejo="rnbqk1nr/pp3ppp/4p3/2ppP3/3P4/P1P5/2P2PPP/R1BQKBNR",
  Viena="r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR",
- Balaustre="rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R")
+ Balaustre="rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R",
+ Corcel="rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R")
 ff = "".join(f'@font-face{{font-family:{s}{v};src:url({(R/f"fonts/ttf/Marfil{s}{v}-Regular.ttf").as_uri()})}}'
              for s in S for v in ("", "Color", "Tablero", "TableroColor"))
 ff += "".join(f'@font-palette-values --p{i}{{font-family:VolutaTableroColor;base-palette:{i}}}' for i in (1, 2, 3))
