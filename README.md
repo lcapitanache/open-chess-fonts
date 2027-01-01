@@ -16,9 +16,9 @@ Open `demo.html` in a browser to try them with your own positions.
 |---|---|---|
 | **Escaque** | General use and interfaces | Geometric, with a tilted board square (a diamond) as its motif |
 | **Gambito** | Books and printed diagrams | Classic, with engraved detail |
-| **Relieve** | On-screen boards | Turned pieces; shaded for volume in color |
+| **Relieve** | On-screen boards | Turned, rounded pieces |
 | **Cantera** | Titles, posters and logos | Straight lines only; faceted in color |
-| **Blitz** | Inline notation and very small sizes | Heavy strokes and proportional width |
+| **Voluta** | Title pages, books and boards | Straight fluted shafts and long curves, after the Ionic capital |
 
 Each style comes in four families:
 
@@ -35,8 +35,8 @@ Each style comes in four families:
 
 ```css
 @font-face {
-  font-family: "Marfil Blitz";
-  src: url("fonts/woff2/MarfilBlitz-Regular.woff2") format("woff2");
+  font-family: "Marfil Escaque";
+  src: url("fonts/woff2/MarfilEscaque-Regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Marfil Relieve Tablero Color";
@@ -47,7 +47,7 @@ Each style comes in four families:
   base-palette: 1;
 }
 
-.notation { font-family: "Marfil Blitz", sans-serif; }
+.notation { font-family: "Marfil Escaque", sans-serif; }
 
 .board {
   font-family: "Marfil Relieve Tablero Color";
@@ -65,8 +65,8 @@ Each style comes in four families:
 ```
 
 - **Palettes:** 0 wood, 1 green, 2 blue, 3 gray.
-- **Your own colors:** use `override-colors`. Indexes: 0 fill, 1 ink, 2 light square, 3 dark square, 4 shadow and 5 highlight (Cantera), 6 and 7 each shadow and highlight step of the shading (Relieve).
-- **Color format:** all color fonts use COLRv0, the most widely supported. Relieve gets its volume from translucent layers.
+- **Your own colors:** use `override-colors`. Indexes: 0 fill, 1 ink, 2 light square, 3 dark square, 4 facet shadow (Cantera), 5 body of the black pieces, 6 and 7 each shadow and highlight step of the gradient.
+- **Color format:** all color fonts use COLRv0, the most widely supported. The soft gradient is made of translucent layers.
 - **Single ranks:** type just the rank (`pppp1ppp`). It starts on a light square; with `font-feature-settings: "ss01"`, on a dark one.
 
 ### Programs without OpenType features
@@ -80,8 +80,6 @@ The automatic board needs the `ccmp`, `calt` and `curs` features. If your progra
 | U+E010, U+E011 | Empty light square, empty dark square |
 | U+E020–E02B | The 12 pieces on a light square, in Unicode order |
 | U+E030–E03B | The 12 pieces on a dark square, in Unicode order |
-
-In `Marfil Blitz` and `Marfil Blitz Color` the Unicode pieces have proportional width. For a Blitz board, use the `Tablero` families or the codes from U+E020 on.
 
 ### Compatibility
 
@@ -129,9 +127,9 @@ Abre `demo.html` en el navegador para probarlas con tus posiciones.
 |---|---|---|
 | **Escaque** | Uso general e interfaces | Geométrica, con el escaque girado (un rombo) como motivo |
 | **Gambito** | Libros y diagramas impresos | Clásica, con detalle de grabado |
-| **Relieve** | Tableros de pantalla | Piezas torneadas; en color, con degradado de volumen |
+| **Relieve** | Tableros de pantalla | Piezas torneadas y redondeadas |
 | **Cantera** | Títulos, carteles y logotipos | Solo líneas rectas; en color, con facetas |
-| **Blitz** | Notación en línea y tamaños mínimos | Trazo grueso y ancho proporcional |
+| **Voluta** | Portadas, libros y tableros | Fustes rectos con estrías y curvas largas, a partir del capitel jónico |
 
 Cada estilo tiene cuatro familias:
 
@@ -148,8 +146,8 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
 
 ```css
 @font-face {
-  font-family: "Marfil Blitz";
-  src: url("fonts/woff2/MarfilBlitz-Regular.woff2") format("woff2");
+  font-family: "Marfil Escaque";
+  src: url("fonts/woff2/MarfilEscaque-Regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Marfil Relieve Tablero Color";
@@ -160,7 +158,7 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
   base-palette: 1;
 }
 
-.notacion { font-family: "Marfil Blitz", sans-serif; }
+.notacion { font-family: "Marfil Escaque", sans-serif; }
 
 .tablero {
   font-family: "Marfil Relieve Tablero Color";
@@ -178,8 +176,8 @@ En `fonts/ttf` están los archivos para instalar y en `fonts/woff2` los de web.
 ```
 
 - **Paletas:** 0 madera, 1 verde, 2 azul, 3 gris.
-- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra y 5 brillo (Cantera), 6 y 7 cada paso de sombra y de brillo del volumen (Relieve).
-- **Formato de color:** todas usan COLRv0, el más compatible. El volumen de Relieve se consigue con capas translúcidas.
+- **Colores propios:** con `override-colors`. Índices: 0 relleno, 1 tinta, 2 casilla clara, 3 casilla oscura, 4 sombra de faceta (Cantera), 5 cuerpo de las negras, 6 y 7 cada paso de sombra y de brillo del degradado.
+- **Formato de color:** todas usan COLRv0, el más compatible. El degradado suave se consigue con capas translúcidas.
 - **Filas sueltas:** escribe solo la fila (`pppp1ppp`). Empieza en casilla clara; con `font-feature-settings: "ss01"`, en oscura.
 
 ### Programas sin funciones OpenType
@@ -193,8 +191,6 @@ El tablero automático necesita las funciones `ccmp`, `calt` y `curs`. Si tu pro
 | U+E010, U+E011 | Casilla vacía clara, oscura |
 | U+E020–E02B | Las 12 piezas sobre casilla clara, en el orden Unicode |
 | U+E030–E03B | Las 12 piezas sobre casilla oscura, en el orden Unicode |
-
-En `Marfil Blitz` y `Marfil Blitz Color` las piezas Unicode tienen ancho proporcional. Para un tablero con Blitz, usa las familias `Tablero` o los códigos U+E020 en adelante.
 
 ### Compatibilidad
 

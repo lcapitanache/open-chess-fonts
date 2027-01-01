@@ -10,7 +10,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from geometria import *
 
-VERSION = "1.101"
+VERSION = "1.200"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 ORDER = ["king", "queen", "rook", "bishop", "knight", "pawn"]
 LETTER = dict(zip(ORDER, "KQRBNP"))
@@ -18,28 +18,31 @@ FIG = [f"w{LETTER[n]}" for n in ORDER] + [f"b{LETTER[n]}" for n in ORDER]
 DIGITS = "one two three four five six seven eight".split()
 
 # Paletas de color: relleno, tinta, casilla clara, casilla oscura
-STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Blitz"]
-# Paletas: relleno, tinta, casilla clara, casilla oscura, sombra, brillo,
-# y cada paso de sombra y de brillo del volumen de Relieve
-_X = ["#00000038", "#FFFFFF3C", "#00000005", "#FFFFFF05"]
-PALETTES = [("#FFFDF7", "#1D1B1A", "#F0DCBC", "#B98A5E", *_X),   # 0 madera
-            ("#FFFFFF", "#16201A", "#EDEFD8", "#7A9A62", *_X),   # 1 verde
-            ("#FFFFFF", "#141C28", "#E3EAF2", "#7D9BBD", *_X),   # 2 azul
-            ("#FFFFFF", "#1A1A1A", "#EBEBEB", "#A3A3A3", *_X)]   # 3 gris
-FILL, INK, LIGHT, DARK, SHADOW, SHINE, SOFTSHADOW, SOFTSHINE = range(8)
+STYLES = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta"]
+# Paletas: relleno, tinta (contorno), casilla clara, casilla oscura, sombra de faceta (Cantera),
+# cuerpo de las negras (algo más claro que su contorno), y cada paso de sombra y de brillo del degradado
+_X = ["#00000006", "#FFFFFF0A", "#00000003", "#FFFFFF03"]
+PALETTES = [("#FFFDF7", "#100F0E", "#F0DCBC", "#B98A5E", *_X),   # 0 madera
+            ("#FFFFFF", "#0B120E", "#EDEFD8", "#7A9A62", *_X),   # 1 verde
+            ("#FFFFFF", "#0A0F18", "#E3EAF2", "#7D9BBD", *_X),   # 2 azul
+            ("#FFFFFF", "#0D0D0D", "#EBEBEB", "#A3A3A3", *_X)]   # 3 gris
+FILL, INK, LIGHT, DARK, SHADOW, BODY, SOFTSHADOW, SOFTSHINE = range(8)
 def rgba(c): return tuple(int((c + "FF")[i:i+2], 16)/255 for i in (1, 3, 5, 7))
 STEPS = 14
-def slices(shape, side):
-    """Volumen de Relieve: recortes de la pieza que se apilan con un color casi transparente.
+TUCK = 14                    # cuánto se mete el relleno bajo el contorno
+def slices(shape, piece, side):
+    """Volumen: recortes de la pieza que se apilan con un color casi transparente.
 
-    Imita un degradado horizontal en COLRv0. No se usa COLRv1 porque iOS dibuja
-    rectángulos en lugar de las piezas.
+    Imita en COLRv0 un degradado horizontal que va del centro de la pieza a su borde
+    ("right": sombra de las blancas; "left": brillo de las negras). La otra mitad queda
+    limpia. No se usa COLRv1 porque iOS dibuja rectángulos en lugar de las piezas.
     """
+    x0, _, x1, _ = piece.bounds
+    mid, half = (x0+x1)/2, (x1-x0)/2
     out = []
     for k in range(STEPS):
-        x = 250 + 500*k/STEPS
-        band = rect(x, -200, 1100, 1000) if side == "right" else rect(-100, -200, 1000-x, 1000)
-        out.append(inter(shape, band))
+        d = half*k/STEPS
+        out.append(inter(shape, rect(mid+d, -200, 1100, 1000) if side == "right" else rect(-100, -200, mid-d, 1000)))
     return out
 
 SQUARE = rect(0, BOTTOM, 1000, TOP)
@@ -117,33 +120,28 @@ def build(style, board, color):
         n = ORDER[i % 6]; ink = S[n]["white" if g[0] == "w" else "black"]
         cps = [0x2654+i]
         if board: cps.append(ord(LETTER[n] if g[0] == "w" else LETTER[n].lower()))
-        dx, width = 0, 1000
-        if style == "Blitz" and not board:      # notación en línea: ancho proporcional
-            x0, _, x1, _ = sil[n].bounds
-            dx, width = 50 - x0, round(x1 - x0) + 100
-        add(g, move(ink, x=dx) if dx else ink, width, cps)
-        fill = "fill"+LETTER[n]
+        add(g, ink, 1000, cps)
         if color:
             add(g+".ink", ink)
             add(g+".l", ink, 1000, [0xE020+i]); add(g+".d", ink, 1000, [0xE030+i])
-            grad, sh = style == "Relieve", S[n]["shade"]
-            top = [(fill, FILL)]
-            vol = []
-            if grad:
-                w = g[0] == "w"
-                for k, p in enumerate(slices(sil[n] if w else ink, "right" if w else "left")):
-                    add(f"{g}.v{k}", p); vol.append((f"{g}.v{k}", SOFTSHADOW if w else SOFTSHINE))
-                if w: top += vol
-            if sh and g[0] == "w":
-                add(g+".sh", sh); top.append((g+".sh", SHADOW))
-            top.append((g+".ink", INK))
-            if g[0] == "b": top += vol
-            if sh and g[0] == "b":
-                add(g+".sh", minus(ink, sh)); top.append((g+".sh", SHINE))
+            # Degradado: las blancas se oscurecen hacia la derecha; las negras se aclaran hacia la
+            # izquierda, sin tocar el contorno, que queda como la parte más oscura de la pieza.
+            # El relleno se mete bajo la tinta y no llega al borde exterior: si coincidieran, asomaría
+            # un hilo claro al suavizar los píxeles. En las negras solo sale por los cortes.
+            under = minus(sil[n], stroked(sil[n], 2*TUCK))
+            add(g+".fill", under if g[0] == "w" else union(under, minus(sil[n], ink)))
+            sh, top = S[n]["shade"], [(g+".fill", FILL)]
+            if g[0] == "w":
+                for k, p in enumerate(slices(under, sil[n], "right")):
+                    add(f"{g}.v{k}", p); top.append((f"{g}.v{k}", SOFTSHADOW))
+                if sh: add(g+".sh", inter(sh, under)); top.append((g+".sh", SHADOW))
+                top.append((g+".ink", INK))
+            else:
+                body = S[n]["body"]
+                add(g+".body", body); top += [(g+".ink", INK), (g+".body", BODY)]
+                for k, p in enumerate(slices(body, sil[n], "left")):
+                    add(f"{g}.v{k}", p); top.append((f"{g}.v{k}", SOFTSHINE))
             layers[g] = top
-            if dx:
-                add(g+".pfill", move(sil[n], x=dx)); add(g+".pink", move(ink, x=dx))
-                layers[g] = [(g+".pfill", FILL), (g+".pink", INK)]
             layers[g+".l"] = [("light", LIGHT)] + top
             layers[g+".d"] = [("dark", DARK)] + top
         else:

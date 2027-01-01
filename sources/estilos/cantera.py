@@ -1,26 +1,37 @@
 """Cantera: solo líneas rectas, facetas de piedra tallada. Títulos, carteles y logotipos."""
 from geometria import *
 
-W = 32
+W = 33                       # contorno de las blancas
+TOP0 = 126                   # altura de la peana
+IN = TOP0 - W
+def slit(y): return line(f"M0 {y}L1000 {y}", 22)
 def C(parts, **k):
-    k.setdefault("shade", rect(500, -10, 1000, 900)); return compose(parts, w=W, gap=20, **k)
-def foot(k=1): return move(sym("M499 0L806 0L760 124L499 124Z"), a=k, x=500*(1-k))
-def ridge(y0, y1): return line(f"M500 {y0}L500 {y1}", 22)
-def cone(hw, neck, top): return sym(f"M499 104L{500+hw} 104L{500+neck} {top}L499 {top}Z")
+    k.setdefault("shade", rect(500, -10, 1000, 900)); return compose(parts, w=W, gap=22, **k)
+def foot(hw=334): return sym(f"M499 0L{500+hw} 0L{500+hw-48} {TOP0}L499 {TOP0}Z")
+def cone(hw, neck, top): return sym(f"M499 {IN}L{500+hw} {IN}L{500+neck} {top}L499 {top}Z")
+def ridge(white, dark, *extra):
+    """Arista central: completa en las blancas; en las negras se detiene antes de partir la punta."""
+    return dict(wcuts=[line(f"M500 0L500 {white}", 24)], bcuts=[line(f"M500 0L500 {dark}", 22), FLOOR, *extra])
 
-band = sym("M499 104L690 104L668 262L499 262Z")
+FLOOR, RIM = slit(TOP0 + 11), slit(287)
+CROWN = 276 - W
+band = sym(f"M499 {IN}L720 {IN}L698 276L499 276Z")
+
 SET = {
- "pawn": C([cone(170, 60, 420), foot(.86), sym("M499 420L584 420L650 550L584 680L499 680Z"), sym("M499 376L654 376L612 446L499 446Z")],
-           cuts=[ridge(0, 690)]),
- "rook": C([cone(200, 130, 510), foot(), sym("M499 490L650 490L730 572L730 746L622 746L622 660L560 660L560 746L499 746Z")],
-           cuts=[ridge(0, 760)]),
- "bishop": C([cone(190, 90, 350), foot(), sym("M499 366L610 366L700 510L499 806Z"), sym("M499 316L686 316L640 392L499 392Z")],
-             cuts=[ridge(0, 820), line("M500 500L700 700", 40)]),
- "knight": C([P("M300 104L336 270L466 410L330 384L250 300L166 346L176 440L286 640L268 786L372 700L402 816L480 706L646 610L738 430L752 104Z"), foot()],
-             cuts=[P("M290 566L382 604L352 540Z"), line("M402 830L432 650L560 480L500 0", 22)],
-             shade=P("M402 830L432 650L560 480L500 -10L900 -10L900 830Z")),
- "queen": C([sym("M499 242L684 242L866 656L700 500L676 762L572 520L499 820Z"), band, foot()], cuts=[ridge(0, 830)]),
- "king": C([sym("M499 242L684 242L826 470L734 612L584 612L499 530Z"), band, foot()],
-           fused=[P("M500 500L546 560L546 660L630 640L630 766L546 746L562 846L438 846L454 746L370 766L370 640L454 660L454 560Z")],
-           cuts=[ridge(0, 480)]),
+ "pawn": C([cone(204, 96, 440), foot(284), sym("M499 446L600 446L678 592L600 742L499 742Z")],
+           solid=[sym("M499 398L692 398L640 478L499 478Z")], **ridge(742, 660)),
+ "rook": C([cone(236, 160, 500 + W), foot(), sym("M499 500L686 500L782 590L782 764L650 764L650 674L570 674L570 764L499 764Z")],
+           **ridge(764, 630)),
+ "bishop": C([cone(226, 122, 370), foot(), sym("M499 366L640 366L750 528L499 820Z")],
+             solid=[sym("M499 326L722 326L668 400L499 400Z")],
+             cuts=[inter(line("M470 470L800 800", 44), rect(500, 0, 1000, 900))], **ridge(806, 650)),
+ "knight": C([horse(f"M262 {IN}L300 268L434 392L326 362L246 286L154 338L162 448L268 658L256 796L372 700L402 816L480 710"
+                    f"L632 624L716 440L728 {IN}Z"), foot(366)],
+             cuts=[horse("M280 572L392 614L352 540Z"), stroked(horse("M402 860L432 650L570 480L500 -20L499 -20L569 480L431 650L401 860Z"), 22)],
+             bcuts=[FLOOR],
+             shade=horse("M402 860L432 650L570 480L500 -20L900 -20L900 860Z")),
+ "queen": C([sym(f"M499 {CROWN}L698 {CROWN}L698 276L900 664L712 520L688 772L580 530L499 826Z"), band, foot()], **ridge(800, 580, RIM)),
+ "king": C([sym(f"M499 {CROWN}L698 {CROWN}L698 276L884 488L776 636L596 636L499 548Z"), band, foot()],
+           fused=[P("M500 516L550 570L550 672L640 650L640 780L550 758L566 852L434 852L450 758L360 780L360 650L450 672L450 570Z")],
+           **ridge(524, 450, RIM)),
 }

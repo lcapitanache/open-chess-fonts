@@ -2,7 +2,7 @@
 """Genera ../demo.html, bilingüe y con las fuentes incrustadas. Ejecutar después de build.py."""
 import base64, json, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "")
-S = ["Escaque", "Gambito", "Relieve", "Cantera", "Blitz"]
+S = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta"]
 T = {
  "en": {
   "intro": "Five free chess typefaces. Type a FEN and the font draws the board: each diagram is a single line of text.",
@@ -12,7 +12,7 @@ T = {
   "Gambito": "Books and printed diagrams. Classic, with engraved detail.",
   "Relieve": "On-screen boards. Turned pieces with volume.",
   "Cantera": "Titles, posters and logos. Straight lines and facets only.",
-  "Blitz": "Inline notation and very small sizes. Heavy strokes.",
+  "Voluta": "Title pages, books and boards. Fluted shafts and long curves.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
   "intro": "Cinco tipografías de ajedrez libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
@@ -22,7 +22,7 @@ T = {
   "Gambito": "Libros y diagramas impresos. Clásica, con detalle de grabado.",
   "Relieve": "Tableros de pantalla. Piezas torneadas con volumen.",
   "Cantera": "Títulos, carteles y logotipos. Solo líneas rectas y facetas.",
-  "Blitz": "Notación en línea y tamaños mínimos. Trazo grueso.",
+  "Voluta": "Portadas, libros y tableros. Fustes con estrías y curvas largas.",
   "credit": "Creada por Luis Capitanache con Claude. Licencia SIL Open Font License 1.1."}}
 E = T["en"]
 ff=''
