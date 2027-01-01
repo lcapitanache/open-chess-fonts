@@ -16,7 +16,8 @@ FENS = dict(
  Cantera="rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR",
  Voluta="r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1",
  Ebano="r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R",
- Boj="r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R")
+ Boj="r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R",
+ Adria="rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R")
 ff = "".join(f'@font-face{{font-family:{s}{v};src:url({(R/f"fonts/ttf/Marfil{s}{v}-Regular.ttf").as_uri()})}}'
              for s in S for v in ("", "Color", "Tablero", "TableroColor"))
 ff += "".join(f'@font-palette-values --p{i}{{font-family:VolutaTableroColor;base-palette:{i}}}' for i in (1, 2, 3))

@@ -2,7 +2,7 @@
 """Genera ../demo.html, bilingüe y con las fuentes incrustadas. Ejecutar después de build.py."""
 import base64, json, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "")
-P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj"]               # piezas
+P = ["Escaque", "Gambito", "Relieve", "Cantera", "Voluta", "Ebano", "Boj", "Adria"]               # piezas
 F = ["Capitel", "Moneda", "Talla", "Escudo"]                               # fichas con pieza
 I = ["Capitel", "Casino", "Sello", "Torno", "Roseton"]                     # fichas con inicial, EN y ES
 S = P + F + [n + l for n in I for l in ("EN", "ES")]
@@ -10,7 +10,7 @@ def name(s):
     s = s.replace("Roseton", "Rosetón").replace("Ebano", "Ébano"); return s[:-2] + " " + s[-2:] if s[-2:] in ("EN", "ES") else s
 T = {
  "en": {
-  "intro": "Seven free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
+  "intro": "Eight free chess typefaces and eight token designs. Type a FEN and the font draws the board: each diagram is a single line of text.",
   "fen": "Position (FEN)", "style": "Style", "palette": "Palette",
   "p0": "Wood", "p1": "Green", "p2": "Blue", "p3": "Gray",
   "Escaque": "General use and interfaces. Geometric, with a diamond motif.",
@@ -20,6 +20,7 @@ T = {
   "Voluta": "Title pages, books and boards. Fluted shafts and long curves.",
   "Ebano": "On-screen boards and diagrams. Clean turned pieces; the detail is in the knight.",
   "Boj": "On-screen boards and diagrams. Collared pieces on domed bases, and a knight with a flowing mane.",
+  "Adria": "On-screen boards and diagrams. Dubrovnik-type pieces seen slightly from above; the bishop's ball takes the opposite color.",
   "pieces": "Pieces", "tokens": "Tokens", "initials": "Tokens with initials",
   "tokensp": "Flat pieces, like checkers, with the figures of each style.",
   "initialsp": "Each design comes in two versions: English initials (EN) and Spanish initials (ES).",
@@ -32,7 +33,7 @@ T = {
   "Roseton": "Light letters ringed by petals.",
   "credit": "Created by Luis Capitanache with Claude. SIL Open Font License 1.1."},
  "es": {
-  "intro": "Siete tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
+  "intro": "Ocho tipografías de ajedrez y ocho diseños de fichas, libres. Escribe un FEN y la fuente dibuja el tablero: cada diagrama es una línea de texto.",
   "fen": "Posición (FEN)", "style": "Estilo", "palette": "Paleta",
   "p0": "Madera", "p1": "Verde", "p2": "Azul", "p3": "Gris",
   "Escaque": "Uso general e interfaces. Geométrica, con el rombo como motivo.",
@@ -42,6 +43,7 @@ T = {
   "Voluta": "Portadas, libros y tableros. Fustes con estrías y curvas largas.",
   "Ebano": "Tableros de pantalla y diagramas. Piezas torneadas y limpias; el detalle está en el caballo.",
   "Boj": "Tableros de pantalla y diagramas. Piezas con collarín y base abombada, y un caballo de crin suelta.",
+  "Adria": "Tableros de pantalla y diagramas. Piezas de tipo Dubrovnik vistas un poco desde arriba; la bolita del alfil es del color contrario.",
   "pieces": "Piezas", "tokens": "Fichas", "initials": "Fichas con iniciales",
   "tokensp": "Piezas planas, como las de damas, con las figuras de cada estilo.",
   "initialsp": "Cada diseño tiene dos versiones: con iniciales en inglés (EN) y en español (ES).",
